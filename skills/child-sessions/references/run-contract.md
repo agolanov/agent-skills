@@ -72,7 +72,7 @@ Every place starts the child with the window's prompt:
 Read the brief at <absolute brief> completely and carry it out.
 ```
 
-**Lean launch.** A new Claude CLI worker uses Claude Code's normal MCP discovery in its checkout. Pass `--no-chrome` as `open --cli-arg --no-chrome` in a window or in the background recipe's `cli_args`. Omit it when the task needs the browser. The flag controls Claude in Chrome. Other configured MCP servers, including browser servers, follow Claude's settings. Use that child's original launch words on reopen, retry and resume. Take them from the record when one exists. Existing records that filtered MCP still do so. Codex loads its own configuration, and native subagents use the host's available tools. Independent-review supplies its own reviewer arguments.
+**Lean launch.** A new Claude CLI worker uses Claude Code's normal MCP discovery in its checkout. Pass `--no-chrome` as `open --cli-arg --no-chrome` in a window or in the background recipe's `cli_args`. Omit it when the task needs the browser. The flag controls Claude in Chrome. Other configured MCP servers, including browser servers, follow Claude's settings. Use that child's original launch words on reopen, retry and resume. Use the handoff record or the brief's `Launch words:` line when present. Existing records that filtered MCP still do so. Codex loads its own configuration, and native subagents use the host's available tools. Independent-review supplies its own reviewer arguments.
 
 Claude applies the MCP settings available in the launch checkout. A fresh worktree or clone may lack another checkout's local approval or disable settings. In print mode Claude can start project servers without an interactive approval prompt.
 

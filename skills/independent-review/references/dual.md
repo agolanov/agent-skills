@@ -25,6 +25,8 @@ Direct use takes target, preflight and requirements from [Direct use](direct-use
 
 Resolve the checks by the [suite contract](checkout-state.md#resolve-checks-and-bind-suite-evidence), accepting the caller's resolved set. The commands, their results and the remaining obligations reach the reviewers as data in the context files and cross-check prompts.
 
+Apply Claude's [MCP trust](cli-reviewers.md#mcp-trust) before starting the suite or either reviewer.
+
 ## 2. Complete suite
 
 This session runs required complete suites in the reviewed tree, one at a time, before any reviewer: it accepts applicable retained coverage or runs the missing checks under the [suite contract](checkout-state.md#resolve-checks-and-bind-suite-evidence), keeping original runs and current-target acceptances. When a requirement names the reviewer as the one who runs a check, that phase runs the two reviewers one after the other, without the dual line and with the reviewer-run line, so no two complete suites run at once. Scoped loop rounds may carry passing affected checks with broader coverage pending; the final review needs complete applicable coverage or the missing runs.
@@ -32,8 +34,6 @@ This session runs required complete suites in the reviewed tree, one at a time, 
 Every suite phase has before/after Git evidence (both trees in clone mode). A suite write is preserved and returned as `checkout changed: <state.md>` before any reviewer launches. A capture failure blocks before reviewers and spends no attempt. A failed suite goes to direct-use reviewers as it is and makes Verification incomplete; a loop caller keeps its stricter gate.
 
 ## 3. Review phase
-
-Resolve Claude's [MCP trust](cli-reviewers.md#mcp-trust) before starting either reviewer. If blocked, record it in `state.md` and return the block without launching either side.
 
 Both reviewers get the [wrapper](review-wrapper.md#the-wrapper) of the review kind with the dual line, and context files with the same content; round 1, the final pass and direct use keep the security line. Native reports carry no IDs: this session assigns each reviewer's source IDs in report order in its `findings.md` (`codex F1`, `claude F1`).
 
