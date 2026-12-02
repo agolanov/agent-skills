@@ -37,7 +37,7 @@ Before every opening, retries included, read the owner's validated `review-*` li
 
 ## Open
 
-4. Open in the reviewed tree (the clone in clone mode) with `--agent <system>` (`<system>:<command>` with an assignment [command](../SKILL.md#assignment)) and `--model`/`--effort` from the resolved settings, omitting a `cli-default` field; a Claude window's effort equals the `/code-review` level. A Claude window adds the lean words `--cli-arg --strict-mcp-config --cli-arg --no-chrome --cli-arg --session-id --cli-arg <uuid>`, a fresh UUID on each opening, appended to `<attempt dir>/session-ids`; it keeps its plugins. Every `open` of the attempt, the reopen included, runs with `CHILD_SESSION_CLAUDE_ARGS=''` or `CHILD_SESSION_CODEX_ARGS=''`, so the reviewer keeps its normal permissions instead of child-sessions' writing defaults; the variable carries only already authorized sandbox or approval options, or with explicit unrestricted authority `--permission-mode bypassPermissions` / `--dangerously-bypass-approvals-and-sandbox`. An `open` error is a launch failure.
+4. Open in the reviewed tree (the clone in clone mode) with `--agent <system>` (`<system>:<command>` with an assignment [command](../SKILL.md#assignment)) and `--model`/`--effort` from the resolved settings, omitting a `cli-default` field; a Claude window's effort equals the `/code-review` level. A Claude window uses normal MCP discovery in the reviewed tree and adds `--cli-arg --no-chrome --cli-arg --session-id --cli-arg <uuid>`, a fresh UUID on each opening, appended to `<attempt dir>/session-ids`; it keeps its plugins. Every `open` of the attempt, the reopen included, runs with `CHILD_SESSION_CLAUDE_ARGS=''` or `CHILD_SESSION_CODEX_ARGS=''`, so the reviewer keeps its normal permissions instead of child-sessions' writing defaults; the variable carries only already authorized sandbox or approval options, or with explicit unrestricted authority `--permission-mode bypassPermissions` / `--dangerously-bypass-approvals-and-sandbox`. An `open` error is a launch failure.
 
    ```bash
    # Claude; a Codex window drops the --cli-arg words and uses CHILD_SESSION_CODEX_ARGS=''.
@@ -47,7 +47,7 @@ Before every opening, retries included, read the owner's validated `review-*` li
    uuid=$(uuidgen 2>/dev/null || cat /proc/sys/kernel/random/uuid) || exit 2
    printf '%s\n' "$uuid" >> "$attempt_dir/session-ids"
    CHILD_SESSION_CLAUDE_ARGS='' "$child_session" open --agent "$reviewer_agent" "${settings[@]}" \
-     --cli-arg --strict-mcp-config --cli-arg --no-chrome --cli-arg --session-id --cli-arg "$uuid" \
+     --cli-arg --no-chrome --cli-arg --session-id --cli-arg "$uuid" \
      "$name" "$reviewed_tree" "$attempt_dir/brief.md" &&
      "$child_session" capabilities "$name" &&
      "$child_session" startup "$name" "$attempt_dir/status.md"

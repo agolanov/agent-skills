@@ -159,7 +159,7 @@ function Invoke-ReviewerLaunch {
         [IO.File]::WriteAllLines((Join-Path $Directory 'plugins.txt'), $lines)
         foreach ($word in @('--print', '--output-format', 'stream-json', '--verbose')) { $vector.Add($word) }
         foreach ($word in $PermissionArg) { $vector.Add($word) }
-        foreach ($word in @('--strict-mcp-config', '--no-chrome',
+        foreach ($word in @('--no-chrome',
                 '--session-id', $sessionId, '--settings', (ConvertTo-Json -InputObject $settings -Compress -Depth 4))) { $vector.Add($word) }
         if ($Model -cne 'cli-default') { $vector.Add('--model'); $vector.Add($Model) }
         if ($Effort -cne 'cli-default') { $vector.Add('--effort'); $vector.Add($Effort) }

@@ -132,7 +132,7 @@ args=()
 if [[ $system == claude ]]; then
   session_id=$(new_uuid) || die 'no UUID source (uuidgen or /proc/sys/kernel/random/uuid)'
   settings=$(plugins_off | claude_settings)
-  args=(--print --output-format stream-json --verbose ${permission_args[@]+"${permission_args[@]}"} --strict-mcp-config --no-chrome --session-id "$session_id" --settings "$settings")
+  args=(--print --output-format stream-json --verbose ${permission_args[@]+"${permission_args[@]}"} --no-chrome --session-id "$session_id" --settings "$settings")
   [[ $model == cli-default ]] || args+=(--model "$model")
   [[ $effort == cli-default ]] || args+=(--effort "$effort")
   printf '%s\n' "$session_id" > "$dir/session-id"
