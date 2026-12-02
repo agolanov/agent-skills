@@ -89,7 +89,7 @@ Every concrete value of the bound records counts: one conflicting value is a mis
 Every role keeps its row in every place of the [run contract](../../child-sessions/references/run-contract.md#places):
 
 - **`inline`:** the worker is the current session. No settings are resolved; explicit `--model`/`--effort` for it are refused before anything starts, except in the orchestrators, where they set the implementer.
-- **`window`:** `open` passes the pair; a local-only Claude worker also gets the run contract's lean launch words ([Launch and wait](../../child-sessions/references/run-contract.md#launch-and-wait)).
+- **`window`:** `open` passes the pair; a Claude CLI worker also gets the run contract's lean launch words ([Launch and wait](../../child-sessions/references/run-contract.md#launch-and-wait)).
 - **`subagent`:** set both fields with the native tool's controls (Claude's agent tool `model` and `effort`; Codex `model`, `reasoning_effort` and `fork_turns: "none"`); an opted-out field stays unset. A pair the place cannot select is refused before launch, naming the place and the pair.
 - **`background`:** the pair as CLI flags (run contract [Launch and wait](../../child-sessions/references/run-contract.md#launch-and-wait)).
 

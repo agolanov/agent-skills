@@ -1,6 +1,6 @@
 # Autonomous mode
 
-`--auto` lets a chain of skills reach its result without the user. Every skill accepts it. Under it, a question a skill would put to the user is **routed** by [Deciding](#deciding) instead, and the user is asked when the first session is unsure what to build, an option is [hard to undo](#hard-to-undo), or a new folder-trust decision is needed below. Without `--auto` nothing here applies: each skill asks the user as it says.
+`--auto` lets a chain of skills reach its result without the user. Every skill accepts it. Under it, a question a skill would put to the user is **routed** by [Deciding](#deciding) instead, and the user is asked when the first session is unsure what to build, an option is [hard to undo](#hard-to-undo), or a new trust decision is needed below. Without `--auto` nothing here applies: each skill asks the user as it says.
 
 ## Passing
 
@@ -13,7 +13,7 @@
 - A child under `--auto` asks nobody directly, in a window too: every question it cannot settle by [Deciding](#deciding) step 1, those of the skills it runs included, ends its turn with `STATUS: blocked`, its Questions holding the question, the options and its recommendation. Windows still open where a skill opens them, for watching; new folder trust follows the separate user boundary below.
 - A question that reaches a session is routed by [Deciding](#deciding): a child's `blocked` status, a question the session's own skill would ask the user, or a question a window child shows on screen.
 - A window whose launch has no `send` cannot receive an answer. The parent still decides it by Deciding and records it, then delivers it as child-sessions' `blocked` row does without `send` ([SKILL.md](../SKILL.md#wait)): it shows the user that given answer, word for word, to type into the window. The user is asked to type it, never to decide it, and the report names this as the window backend's limitation.
-- Permission dialogs retain child-sessions [Dialogs](../SKILL.md#dialogs) bounds. A **new folder-trust decision always reaches the user**, even under `--auto`; neither the child nor the root supplies that consent. Leave the dialog unanswered and report its exact folder and known persistent effect. A fresh worktree or reviewer clone can pause an auto chain for this separate decision; keep the selected place and consent boundary. Existing trust requires no new decision.
+- Permission dialogs retain child-sessions [Dialogs](../SKILL.md#dialogs) bounds. A **new folder-trust decision always reaches the user**, even under `--auto`; neither the child nor the root supplies that consent. Leave the dialog unanswered and report its exact folder and known persistent effect. A fresh worktree or reviewer clone can pause an auto chain for this separate decision; keep the selected place and consent boundary. Existing trust requires no new decision. Claude's project MCP approval dialog also always reaches the user, even under `--auto`.
 
 ## Deciding
 
@@ -27,7 +27,7 @@ A session that receives a question under `--auto`:
 
 **`CLEAN EXCEPT DISPUTED`.** Accepting it belongs to the first session alone: a child passes it up by step 2. The first session reads both positions of every disputed finding and accepts only when it judges none of them a defect; otherwise it asks the user.
 
-The consents a skill asks of the user are routed the same way: a commit (`review-fix-loop`'s commit consent), accepting `CLEAN EXCEPT DISPUTED`, accepting a launch-settings mismatch, dropping a dependency outside the run or skipping its unit, choosing among a spec's plans. A skill sentence such as "The user decides; never choose for them" reads, under `--auto`, as "the first session decides by these steps".
+Except for the trust decisions above, the consents a skill asks of the user are routed the same way: a commit (`review-fix-loop`'s commit consent), accepting `CLEAN EXCEPT DISPUTED`, accepting a launch-settings mismatch, dropping a dependency outside the run or skipping its unit, choosing among a spec's plans. A skill sentence such as "The user decides; never choose for them" reads, under `--auto`, as "the first session decides by these steps".
 
 An answer chooses among the options the skill offers and adds none: no push, no force, nothing outside the paths and branches the skill already works on.
 

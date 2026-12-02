@@ -2,14 +2,14 @@
 
 A background attempt is one fresh CLI process of the assigned system, started by the skill's helper: [`scripts/reviewer-process`](../scripts/reviewer-process) on POSIX, `Invoke-ReviewerLaunch` in [`scripts/reviewer-process.ps1`](../scripts/reviewer-process.ps1) on native PowerShell. The helper builds the lean argument vector, runs the reviewer in the checkout with the attempt's prompt on stdin, and records everything in the attempt directory. Wait for it with the host's background execution; the controlling session stays active until the caller's review finishes or blocks.
 
-The reviewer keeps the user's settings, permission mode, deny rules and hooks. The lean switches below remove only what a review does not use, for this launch only.
+The reviewer keeps the user's settings, permission mode, deny rules and hooks. Claude Code uses normal MCP discovery in the reviewed checkout. The trusted-checkout requirement covers MCP server configuration and the code it starts. Claude can start project servers without an approval prompt in print mode. Tool calls requiring an unanswered permission prompt are denied. The [checkout-state gate](checkout-state.md) covers Git-visible writes in the monitored checkout. The switches below apply to this launch only.
 
 | System | Lean launch | Kept on |
 | --- | --- | --- |
-| Claude | `--print --output-format stream-json --verbose --strict-mcp-config --no-chrome --session-id <uuid> --settings <json>`; the JSON carries `"language": "English"` and switches off every enabled plugin without hooks | plugins with hooks (`hooks/hooks.json` in the install path or `hooks` in `.claude-plugin/plugin.json`), plugins whose install path cannot be read, and every plugin when `plugin list --json` cannot be read |
+| Claude | `--print --output-format stream-json --verbose --no-chrome --session-id <uuid> --settings <json>`; the JSON carries `"language": "English"` and switches off every enabled plugin without hooks | plugins with hooks (`hooks/hooks.json` in the install path or `hooks` in `.claude-plugin/plugin.json`), plugins whose install path cannot be read, and every plugin when `plugin list --json` cannot be read |
 | Codex | `--disable plugins --disable memories -c skills.include_instructions=false` before `review`; `-c model="M" -c review_model="M"` and `-c model_reasoning_effort="E"` after it | a feature the review's requirements name as one the reviewer must use: pass `--keep-feature plugins|memories|skills` and say so in `Assignment:` |
 
-Per-server MCP overrides are added only for a named need. A `cli-default` field omits its flags ([opt-out](launch-settings.md#cli-defaults-opt-out)); `review_model` goes with the model only. Already authorized sandbox or approval options go through `--permission-arg WORD` (repeatable, literal); only explicit unrestricted-execution authority permits `--dangerously-bypass-approvals-and-sandbox` (Codex) or `--permission-mode bypassPermissions` (Claude). An option review mode cannot apply is a blocker.
+Add Codex per-server MCP overrides only for a named need. A `cli-default` field omits its flags ([opt-out](launch-settings.md#cli-defaults-opt-out)); `review_model` goes with the model only. Already authorized sandbox or approval options go through `--permission-arg WORD` (repeatable, literal); only explicit unrestricted-execution authority permits `--dangerously-bypass-approvals-and-sandbox` (Codex) or `--permission-mode bypassPermissions` (Claude). An option review mode cannot apply is a blocker.
 
 ## Codex reviewer
 
