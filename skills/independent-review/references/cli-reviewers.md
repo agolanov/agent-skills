@@ -2,7 +2,7 @@
 
 A background attempt is one fresh CLI process of the assigned system, started by the skill's helper: [`scripts/reviewer-process`](../scripts/reviewer-process) on POSIX, `Invoke-ReviewerLaunch` in [`scripts/reviewer-process.ps1`](../scripts/reviewer-process.ps1) on native PowerShell. The helper builds the lean argument vector, runs the reviewer in the checkout with the attempt's prompt on stdin, and records everything in the attempt directory. Wait for it with the host's background execution; the controlling session stays active until the caller's review finishes or blocks.
 
-The reviewer keeps the user's settings, permission mode, deny rules and hooks. Claude Code uses its normal MCP discovery in the reviewed checkout. The switches below apply to this launch only.
+The reviewer keeps the user's settings, permission mode, deny rules and hooks. Claude Code uses normal MCP discovery in the reviewed checkout. Use a trusted checkout and MCP configuration because Claude can start project servers without an approval prompt in print mode. Tool calls requiring an unanswered permission prompt are denied. MCP writes visible to Git count under the [checkout-state gate](checkout-state.md). The switches below apply to this launch only.
 
 | System | Lean launch | Kept on |
 | --- | --- | --- |
