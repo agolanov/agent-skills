@@ -2,7 +2,7 @@
 
 A background attempt is one fresh CLI process of the assigned system, started by the skill's helper: [`scripts/reviewer-process`](../scripts/reviewer-process) on POSIX, `Invoke-ReviewerLaunch` in [`scripts/reviewer-process.ps1`](../scripts/reviewer-process.ps1) on native PowerShell. The helper builds the lean argument vector, runs the reviewer in the checkout with the attempt's prompt on stdin, and records everything in the attempt directory. Wait for it with the host's background execution; the controlling session stays active until the caller's review finishes or blocks.
 
-The reviewer keeps the user's settings, permission mode, deny rules and hooks. Claude Code uses normal MCP discovery in the reviewed checkout. Use a trusted checkout and MCP configuration because Claude can start project servers without an approval prompt in print mode. Tool calls requiring an unanswered permission prompt are denied. MCP writes count under the [checkout-state gate and its evidence limits](checkout-state.md). The switches below apply to this launch only.
+The reviewer keeps the user's settings, permission mode, deny rules and hooks. Claude Code uses normal MCP discovery in the reviewed checkout. The trusted-checkout requirement covers MCP server configuration and the code it starts. Claude can start project servers without an approval prompt in print mode. Tool calls requiring an unanswered permission prompt are denied. The [checkout-state gate](checkout-state.md) covers Git-visible writes in the monitored checkout. The switches below apply to this launch only.
 
 | System | Lean launch | Kept on |
 | --- | --- | --- |
@@ -23,13 +23,9 @@ Add Codex per-server MCP overrides only for a named need. A `cli-default` field 
 
 For a native attempt the prompt file holds the one `/code-review` line of the [wrapper](review-wrapper.md#carrying-the-wrapper); a caller-supplied prompt goes as it is. The answer is the stream's last result event, extracted after the producer ends (background notifications can start further turns); a malformed stream, a blank or error final result is invalid, never replaced by an earlier result. A path with whitespace in a files target is quoted inside the line; if the records show it was not read, that path is unavailable coverage.
 
-## MCP trust
-
-The trusted-checkout requirement covers MCP settings and any code they start in the launch checkout. Before starting Claude, inspect any target changes to that configuration or startup code. Handle new trust through the existing [user consent rule](../../child-sessions/references/auto.md#questions), including under `--auto`. Launch only after the user grants any needed trust.
-
 ## Launch
 
-Apply [MCP trust](#mcp-trust) before starting Claude. Bind the assignment's [command](../SKILL.md#assignment) (else `codex` or `claude`), the absolute checkout, prompt file and attempt directory, the recorded model and effort (`cli-default` allowed), and `--native yes` for the wrapper or `no` for a caller-supplied prompt.
+Bind the assignment's [command](../SKILL.md#assignment) (else `codex` or `claude`), the absolute checkout, prompt file and attempt directory, the recorded model and effort (`cli-default` allowed), and `--native yes` for the wrapper or `no` for a caller-supplied prompt.
 
 ```bash
 "$reviewer_process" codex --command "$review_command" --checkout "$task_checkout" \
