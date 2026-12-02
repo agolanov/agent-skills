@@ -2,7 +2,7 @@
 
 A background attempt is one fresh CLI process of the assigned system, started by the skill's helper: [`scripts/reviewer-process`](../scripts/reviewer-process) on POSIX, `Invoke-ReviewerLaunch` in [`scripts/reviewer-process.ps1`](../scripts/reviewer-process.ps1) on native PowerShell. The helper builds the lean argument vector, runs the reviewer in the checkout with the attempt's prompt on stdin, and records everything in the attempt directory. Wait for it with the host's background execution; the controlling session stays active until the caller's review finishes or blocks.
 
-The reviewer keeps the user's settings, permission mode, deny rules and hooks. Claude Code uses normal MCP discovery in the reviewed checkout. Use a trusted checkout and MCP configuration because Claude can start project servers without an approval prompt in print mode. Tool calls requiring an unanswered permission prompt are denied. MCP writes visible to Git count under the [checkout-state gate](checkout-state.md). Keep generated server state outside the reviewed checkout or under paths the project already ignores. The switches below apply to this launch only.
+The reviewer keeps the user's settings, permission mode, deny rules and hooks. Claude Code uses normal MCP discovery in the reviewed checkout. Use a trusted checkout and MCP configuration because Claude can start project servers without an approval prompt in print mode. Tool calls requiring an unanswered permission prompt are denied. MCP writes visible to Git count under the [checkout-state gate](checkout-state.md). Generated state outside the checkout or under already ignored paths stays outside that evidence. The switches below apply to this launch only.
 
 | System | Lean launch | Kept on |
 | --- | --- | --- |
@@ -25,7 +25,7 @@ For a native attempt the prompt file holds the one `/code-review` line of the [w
 
 ## MCP trust
 
-Before a Claude review, inspect any MCP server definitions or Claude settings that the target changes and that affect MCP startup. Resolve trust in the checkout's MCP configuration before launching. If trust is unresolved, ask the user.
+Before launching a Claude reviewer, inspect project MCP server definitions and settings affecting MCP startup that the target changes. For changes without prior user approval to run that configuration, ask the user even under `--auto`. Record the decision with the review and reuse it while the approved configuration is unchanged. With approval declined or outstanding, return `blocked: MCP trust unresolved` before launch. No review attempt is spent.
 
 ## Launch
 

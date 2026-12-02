@@ -33,6 +33,8 @@ Every suite phase has before/after Git evidence (both trees in clone mode). A su
 
 ## 3. Review phase
 
+Resolve Claude's [MCP trust](cli-reviewers.md#mcp-trust) before starting either reviewer. If blocked, record it in `state.md` and return the block without launching either side.
+
 Both reviewers get the [wrapper](review-wrapper.md#the-wrapper) of the review kind with the dual line, and context files with the same content; round 1, the final pass and direct use keep the security line. Native reports carry no IDs: this session assigns each reviewer's source IDs in report order in its `findings.md` (`codex F1`, `claude F1`).
 
 The phase runs both reviewers in parallel inside one shared Git boundary of every monitored tree; under a reviewer-run obligation they run one after the other, each on its own boundary, and a write found after the first stops the phase before the second starts:
