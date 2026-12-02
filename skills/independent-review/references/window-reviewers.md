@@ -37,6 +37,8 @@ Before every opening, retries included, read the owner's validated `review-*` li
 
 ## Open
 
+Before opening Claude, apply [MCP trust](cli-reviewers.md#mcp-trust).
+
 4. Open in the reviewed tree (the clone in clone mode) with `--agent <system>` (`<system>:<command>` with an assignment [command](../SKILL.md#assignment)) and `--model`/`--effort` from the resolved settings, omitting a `cli-default` field; a Claude window's effort equals the `/code-review` level. A Claude window uses normal MCP discovery in the reviewed tree and adds `--cli-arg --no-chrome --cli-arg --session-id --cli-arg <uuid>`, a fresh UUID on each opening, appended to `<attempt dir>/session-ids`; it keeps its plugins. Every `open` of the attempt, the reopen included, runs with `CHILD_SESSION_CLAUDE_ARGS=''` or `CHILD_SESSION_CODEX_ARGS=''`, so the reviewer keeps its normal permissions instead of child-sessions' writing defaults; the variable carries only already authorized sandbox or approval options, or with explicit unrestricted authority `--permission-mode bypassPermissions` / `--dangerously-bypass-approvals-and-sandbox`. An `open` error is a launch failure.
 
    ```bash
@@ -74,4 +76,4 @@ Status makes an answer ready; it does not prove the reviewer stopped. Order: ter
 
 ## Dialogs
 
-The controller counts each actual window dialog response once: `answered` includes approvals and declines, `declined` is its subset, `escalated` counts dialogs forwarded for a decision. Navigation keys and stale peeks do not count; reopening keeps the attempt's counts; the child never supplies them. Carry each attempt's record, invalid attempts and cross-checks included, through direct output and dual reports, deduplicated by attempt identity on resume; a total of observable counters names the nonobservable attempts beside it.
+The controller counts each actual window dialog response once: `answered` includes approvals and declines, `declined` is its subset, `escalated` counts dialogs forwarded for a decision. For an MCP approval sent to the user, count the escalation and count the response only when observed. Navigation keys and stale peeks do not count; reopening keeps the attempt's counts; the child never supplies them. Carry each attempt's record, invalid attempts and cross-checks included, through direct output and dual reports, deduplicated by attempt identity on resume; a total of observable counters names the nonobservable attempts beside it.
