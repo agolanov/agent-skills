@@ -70,14 +70,14 @@ At entry resolve the exact ordered complete-suite and targeted commands with cwd
 
 A heavy check is a merge-candidate check when the rules below make it due on the candidate. Any other required check is a merge-candidate check only when its task-document item names that phase. A check is heavy only when the project rules identify it in their own words, for example as heavy, slow or long-running, or in a list of checks that run on the merge candidate. A project that identifies none has no heavy checks. An unphased check that is not heavy runs before review.
 
-Choose a heavy check's initial phase by the first applicable rule:
+A check is unphased if it has no task-document item or its item names no phase. Choose a heavy check's initial phase by the first applicable rule:
 
-1. A project rule fixes this check's phase, or (its item names no phase or it has no item) and a project rule fixes the phase of unphased items. A trigger tied to the changes belongs to rule 3.
+1. A project rule fixes this check's phase, or it is unphased and a project rule fixes the phase of unphased items. A trigger tied to the changes belongs to rule 3.
 2. Its item in the spec's Verification or the brief's Acceptance names a phase, for example `Phase: merge candidate` or `Phase: before review`.
 3. A mandatory project trigger requires the check before review for this change.
 4. Otherwise, run it on the merge candidate.
 
-After a heavy check passes before review, keep its coverage when later task commits leave its inputs unchanged. If a later task commit changes its inputs, including a fix commit or a commit changed by a main-moved rebase, mark it `pending: merge candidate` from that commit and run it next on the candidate. Apply that deferral when selecting affected checks for the fix before committing it. A project rule requiring the check before every review takes precedence. A mandatory trigger governs the first run only: evaluate it against the whole task before round 1. If a fix commit first meets the trigger and the check has never run, apply the same phase order before the next review.
+After a heavy check passes before review, retain the result only if its inputs are unchanged from the tested state. If any later task commit or main-moved rebase changes its inputs, mark it `pending: merge candidate` with its command and run it next on the candidate. A rebase comparison includes upstream changes as well as task changes. Apply this deferral when selecting affected checks before committing a later task change. A project rule requiring the check before every review takes precedence. A mandatory trigger governs the first run only: evaluate it against the whole task before round 1. If a fix commit first meets the trigger and the check has never run, apply the same phase order before the next review.
 
 For retained coverage, use a project-documented command that detects changes to the check's inputs when one exists. Record the command, exit and output in the acceptance record. Otherwise use the project's list of inputs, or the intervening diff inspection under Run records and applicability when the rules give no list. Treat a broad or unknown effect as changed.
 
