@@ -68,7 +68,22 @@ At entry resolve the exact ordered complete-suite and targeted commands with cwd
 
 ### Merge-candidate checks
 
-A required check whose Verification item names the merge candidate as its phase (for example `Phase: merge candidate`) is due on the merge candidate: the reviewed branch on the current main, after review and before the merge. Until then every record, context file and result carries it as `pending: merge candidate` with its command; it is no coverage gap. A later change of the candidate makes it pending again unless the acceptance retains its evidence for the new HEAD.
+A merge-candidate check is a required check whose task-document item names that phase, or a heavy check due on the candidate by the rules below. A check is heavy only when the project rules identify it as such in their own words. A project that identifies none has no heavy checks. An unphased check that is not heavy runs before review.
+
+Choose a heavy check's initial phase by the first applicable rule:
+
+1. A project rule fixes its phase or the phase of unphased items.
+2. Its item in the spec's Verification or the brief's Acceptance names a phase, for example `Phase: merge candidate` or `Phase: before review`.
+3. A mandatory project trigger requires the check before review for this change.
+4. Otherwise, run it on the merge candidate.
+
+After a heavy check passes before review, keep its coverage when later task commits leave its inputs unchanged. If a fix commit or a main-moved rebase changes its inputs, mark it `pending: merge candidate` from that commit and run it next on the candidate. A project rule requiring the check before every review takes precedence. A mandatory trigger governs the first run only: evaluate it against the whole task before round 1. If a fix commit first meets the trigger and the check has never run, apply the same phase order before the next review.
+
+For retained coverage, use a project-documented command that detects changes to the check's inputs when one exists. Record the command, exit and output in the acceptance record. Otherwise use the project's list of inputs, or the intervening diff inspection under Run records and applicability when the rules give no list. Treat a broad or unknown effect as changed.
+
+While a heavy check is pending, run a narrower form covering the changed files as an affected check of the commit when the project rules, task document or check's usage text document that form. Record its result separately and keep the full command pending. With no documented narrower form covering those files, wait for the candidate. If the spec names the exact checks and omits the narrower form, record it under Checks with the reason `narrower form of pending heavy check <command>`.
+
+The candidate is the reviewed branch on the current main, after review and before the merge. When the commits already sit on the branch that ships them, use the final reviewed HEAD. Carry the check as `pending: merge candidate` with its command in every record, context file and result until it runs. It is no coverage gap. A later change of the candidate makes it pending again unless the acceptance retains its evidence for the new HEAD. If nobody runs the candidate checks in this run, report them as pending and not run. The user runs them before merging.
 
 ### Run records and applicability
 
@@ -79,7 +94,7 @@ Reuse stays in the same absolute tested checkout. Each reuse gets a separate acc
 1. Inspect the actual records and outputs; passing coverage needs successful commands and historical boundaries.
 2. Resolve pending phase recovery first, then compare a current boundary with the last accepted one and dispose of every difference.
 3. Inspect the complete intervening diff against the tested state; equal HEAD or tree IDs alone are not enough.
-4. Keep coverage of unchanged inputs; rerun checks whose inputs changed, the complete suite when the effect is broad or unknown. Changed shared setup, fixtures, runners, dependencies, configuration or profile invalidates the results that use them, and unknown dependency, profile or environment equivalence is missing coverage, not reuse; record relevant inputs on Git's uncovered surfaces.
+4. Keep coverage of unchanged inputs; rerun checks whose inputs changed, the complete suite when the effect is broad or unknown. A heavy check whose inputs changed instead follows Merge-candidate checks above. Changed shared setup, fixtures, runners, dependencies, configuration or profile invalidates the results that use them, and unknown dependency, profile or environment equivalence is missing coverage, not reuse; record relevant inputs on Git's uncovered surfaces.
 5. Publish per check `retained`, `fresh`, `pending` or `failed/unavailable`, preserving the original run identities.
 
 A passing dirty run covers a task-state commit when inspection proves exactly those inputs were committed. After a bounded test-only cleanup, prior complete coverage covers unaffected tests once the whole changed test file and relevant static checks pass and shared setup, runners, dependencies, configuration and profile are inspected as unchanged (a test filename is not enough); report it as composed coverage, not a new full run. A completed writing suite on unchanged HEAD may be retained after restoration is proven against its before-suite evidence; suite writes otherwise need adjudication and restoration or an authorized task commit before review. A failed required check blocks dependent work and grants no amend, squash or unreviewed corrective commit.
