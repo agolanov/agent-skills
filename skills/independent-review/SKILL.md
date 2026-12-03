@@ -38,7 +38,7 @@ This rule selects what the context file's `Requirements` names ([The context fil
 
 Every native attempt carries the wrapper and a context file `<attempt dir>/context.md`, both filled by [review-wrapper.md](references/review-wrapper.md). The native tool finds the defects; nothing else is sent to it. A caller may supply a complete prompt instead, as the dual review does for its cross-check: it goes on stdin unchanged, without `/code-review`, and its required report governs **Validate**.
 
-Before launch apply the [suite contract](references/checkout-state.md#resolve-checks-and-bind-suite-evidence) in the reviewed tree. A scoped round can carry broader coverage pending with passing affected checks. The final review needs complete applicable coverage or the missing runs. Give the reviewer commands and results in the context file. For a reviewer-assigned check include the [reviewer-run line](references/review-wrapper.md#added-lines) and require runtime evidence.
+Before launch apply the [suite contract](references/checkout-state.md#resolve-checks-and-bind-suite-evidence) in the reviewed tree. A scoped round can carry broader coverage pending with passing affected checks. The final review needs complete applicable coverage or the missing runs, with [merge-candidate checks](references/checkout-state.md#merge-candidate-checks) still pending. Give the reviewer commands and results in the context file. For a reviewer-assigned check include the [reviewer-run line](references/review-wrapper.md#added-lines) and require runtime evidence.
 
 ## Launch
 

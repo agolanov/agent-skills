@@ -68,11 +68,11 @@ At entry resolve the exact ordered complete-suite and targeted commands with cwd
 
 ### Merge-candidate checks
 
-A merge-candidate check is a required check whose task-document item names that phase, or a heavy check due on the candidate by the rules below. A check is heavy only when the project rules identify it as such in their own words. A project that identifies none has no heavy checks. An unphased check that is not heavy runs before review.
+A heavy check is a merge-candidate check when the rules below make it due on the candidate. For every other required check, its task-document item must name that phase. A check is heavy only when the project rules identify it as such in their own words. A project that identifies none has no heavy checks. An unphased check that is not heavy runs before review.
 
 Choose a heavy check's initial phase by the first applicable rule:
 
-1. A project rule fixes its phase or the phase of unphased items.
+1. A project rule fixes its phase or the phase of unphased items. A trigger tied to the changes belongs to rule 3.
 2. Its item in the spec's Verification or the brief's Acceptance names a phase, for example `Phase: merge candidate` or `Phase: before review`.
 3. A mandatory project trigger requires the check before review for this change.
 4. Otherwise, run it on the merge candidate.
@@ -83,7 +83,7 @@ For retained coverage, use a project-documented command that detects changes to 
 
 While a heavy check is pending, run a narrower form covering the changed files as an affected check of the commit when the project rules, task document or check's usage text document that form. Record its result separately and keep the full command pending. With no documented narrower form covering those files, wait for the candidate. If the spec names the exact checks and omits the narrower form, record it under Checks with the reason `narrower form of pending heavy check <command>`.
 
-The candidate is the reviewed branch on the current main, after review and before the merge. When the commits already sit on the branch that ships them, use the final reviewed HEAD. Carry the check as `pending: merge candidate` with its command in every record, context file and result until it runs. It is no coverage gap. A later change of the candidate makes it pending again unless the acceptance retains its evidence for the new HEAD. If nobody runs the candidate checks in this run, report them as pending and not run. The user runs them before merging.
+The candidate is the reviewed branch on the current main, after review and before the merge. When the commits already sit on the branch that ships them, use the branch HEAD at the end of the review, including a minor-only fix commit the loop leaves without a further review. Carry the check as `pending: merge candidate` with its command in every record, context file and result until it runs. It is no coverage gap. A later change of the candidate makes it pending again unless the acceptance retains its evidence for the new HEAD. If nobody runs the candidate checks in this run, report them as pending and not run. The user runs them before merging.
 
 ### Run records and applicability
 
