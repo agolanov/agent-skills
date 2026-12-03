@@ -72,12 +72,12 @@ A heavy check is a merge-candidate check when the rules below make it due on the
 
 Choose a heavy check's initial phase by the first applicable rule:
 
-1. A project rule fixes this check's phase, or its item is unphased and a project rule fixes the phase of unphased items. A trigger tied to the changes belongs to rule 3.
+1. A project rule fixes this check's phase, or (its item names no phase or it has no item) and a project rule fixes the phase of unphased items. A trigger tied to the changes belongs to rule 3.
 2. Its item in the spec's Verification or the brief's Acceptance names a phase, for example `Phase: merge candidate` or `Phase: before review`.
 3. A mandatory project trigger requires the check before review for this change.
 4. Otherwise, run it on the merge candidate.
 
-After a heavy check passes before review, keep its coverage when later task commits leave its inputs unchanged. If a fix commit or a main-moved rebase changes its inputs, mark it `pending: merge candidate` from that commit and run it next on the candidate. Apply that deferral when selecting affected checks for the fix before committing it. A project rule requiring the check before every review takes precedence. A mandatory trigger governs the first run only: evaluate it against the whole task before round 1. If a fix commit first meets the trigger and the check has never run, apply the same phase order before the next review.
+After a heavy check passes before review, keep its coverage when later task commits leave its inputs unchanged. If a later task commit changes its inputs, including a fix commit or a commit changed by a main-moved rebase, mark it `pending: merge candidate` from that commit and run it next on the candidate. Apply that deferral when selecting affected checks for the fix before committing it. A project rule requiring the check before every review takes precedence. A mandatory trigger governs the first run only: evaluate it against the whole task before round 1. If a fix commit first meets the trigger and the check has never run, apply the same phase order before the next review.
 
 For retained coverage, use a project-documented command that detects changes to the check's inputs when one exists. Record the command, exit and output in the acceptance record. Otherwise use the project's list of inputs, or the intervening diff inspection under Run records and applicability when the rules give no list. Treat a broad or unknown effect as changed.
 
