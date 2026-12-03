@@ -74,7 +74,7 @@ A finding the user moves changes the groups as the user says; a Fix or Declined 
 
 ## Verify
 
-After the last fix and before the commit, run once the checks the project rules require for the batch's changes, together covering every fixed finding:
+After the last fix and before the commit, run once the checks the project rules require for the batch's changes except [merge-candidate checks](../independent-review/references/checkout-state.md#merge-candidate-checks). Include any documented narrower form required by that reference and record which fixed findings each check covers:
 
 - A check the rules require on the code before the change (a baseline) runs on the version at HEAD: nothing of the batch is committed yet.
 - Checks independent of each other may run in parallel.
@@ -82,7 +82,9 @@ After the last fix and before the commit, run once the checks the project rules 
 - A required check that cannot run here is reported as unavailable, never replaced by another check; the commit still follows.
 - Keep each check's command, cwd and exit, and for a check that is an agent run (a fresh subagent following a skill or a scenario) its record paths. A record a check writes into a tracked path the project does not ignore is an owned path of the [Commit](#commit).
 
-Verify is done when every required check has an exit or an unavailable reason, and every fixed finding is covered by a passing check or named as uncovered. A check covers a finding only when it exercises the changed code: a suite that passes without reaching that code leaves the finding uncovered.
+- Run the pending merge-candidate checks once after the review, on its final HEAD. That HEAD is the candidate for a batch committed on main. If the batch caused a failure, fix it in one commit on main under Select's authorization for batch review fixes. Resume the same loop record for one scoped round on `<fix commit>^..<fix commit>`, within its round limit, and handle its findings under the loop's rules. Rerun the merge-candidate checks affected by the fix on the resulting HEAD. Report any check still failing and leave the commits on main. For a failure the batch did not cause, follow the project rules or report it. With no fixed finding or a blocked review, report the pending checks as not run.
+
+Verify is done when every required check has an exit, an unavailable reason or a pending merge-candidate entry, and every fixed finding is covered by a passing check, listed for coverage after review by a merge-candidate check, or named as uncovered. A check covers a finding only when it exercises the changed code: a suite that passes without reaching that code leaves the finding uncovered.
 
 ## Briefs and files
 
@@ -102,7 +104,7 @@ When the batch commit holds at least one fixed finding, perform the installed `r
 - **Task:** the project checkout and its main branch; the fixed task base is the full HEAD before the batch commit.
 - **Requirements:** each fixed finding's line with the change made for it.
 - **Task paths:** none; the uncommitted paths recorded in Fix 1 are unrelated work, excluded.
-- **Checks:** the Verify checks that are commands form its suite, which it runs by its own rules. The agent-run checks are evidence, passed as completed results with their record paths and never part of the suite; its fixes start no new agent run. A required check Verify reported unavailable is passed as unavailable coverage, so the review cannot end clean; report that with its result.
+- **Checks:** the Verify checks that are commands form its suite, which it runs by its own rules. The agent-run checks are evidence, passed as completed results with their record paths and never part of the suite; its fixes start no new agent run. A required check Verify reported unavailable is passed as unavailable coverage, so the review cannot end clean; report that with its result. Pass each merge-candidate check as `pending: merge candidate` with its command.
 
 Its fix commits land on the main branch. Its `clean except disputed` and `blocked` ends follow its own rules; a blocked review is reported and the chain still runs. Write its deferred, outside-scope and disputed findings by `delivering-task`'s [Write follow-ups](../delivering-task/references/follow-ups.md) with `--doc <dir>/<stem>-fixes.md`, where `<dir>` and `<stem>` are the directory and the stem without `-follow-ups` or `-tails` of the first follow-ups file Input took (no document needs to exist at that path), `--branch fixes-<batch commit sha7>`, `--head` the reviewed HEAD and `--checkout` the repository holding `<dir>`. Its Commit section decides whether the file is committed or written locally. With no such finding, write nothing.
 
@@ -127,7 +129,7 @@ After Review, follow the [delivery chain](references/chain.md) when selected bri
 Account for every input finding. A written brief is an intermediate result: report its chain's delivery result or the concrete stop and remaining work. Completing the direct batch alone does not complete the selected brief tasks.
 
 - A table of every finding: `# | file | class | outcome` (fixed, `dropped: resolved`, `dropped: declined — <reason>`, brief `<brief file name>`, kept with reason, abandoned with reason). Below it, each declined finding's line verbatim with the reason in one clause: a follow-ups file the project ignores has no commit holding it.
-- The files changed, each check with its command and exit (or its unavailable reason), run once, and the batch commit SHA or `not committed: <reason>`; each follow-ups file updated, deleted or left local.
+- The files changed, each check with its command and exit (or its unavailable reason), run once, each merge-candidate check with the HEAD and exit of its run or the reason it did not run, and the batch commit SHA or `not committed: <reason>`; each follow-ups file updated, deleted or left local.
 - Each research assignment: finding numbers, agent identity, requested and effective model/effort with evidence or unavailable reason, result location, and how its findings were checked and used.
 - The review: the batch review's reviewer system (the key passed, or the system opposite to the fixer's), `review-fix-loop`'s final verdict, rounds and commits, its deferred and disputed findings, and the follow-ups file they were written to with its count and commit (or where it was written locally); or `review skipped: no fixed finding`.
 - The briefs, in the order Select listed the groups, and a table of their tasks: `task | class | brief | spec | plan | refine | delivery | merge SHA | follow-ups count`, each phase's outcome as its nested call's Report gave it, `-` for a phase the chain did not reach (`spec`, `plan` and `refine` always for a Brief task), and the reason where a chain ended.
