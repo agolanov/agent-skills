@@ -14,7 +14,7 @@ Take the requested fields together from each call's Report and retain its status
 
 For each Plan task, in brief order, one task at a time, since the user answers each planner's questions in its window; with no Plan task this section is skipped:
 
-1. **Plan.** Nested call `planning-task-docs <brief>`, with `--agent` when given. Read from its Report the task's spec and plan paths.
+1. **Plan.** Nested call `planning-task-docs <brief>`, with `--agent` and `--language` when given. Read from its Report the task's spec and plan paths.
 2. **Refine.** Nested call `refining-task-docs <plan>`, with `--agent` and the reviewer flags when given. It adds the plan's spec by its own matching rules. Read from its Report each document's mark state (its new `Review:` line, `fresh, context only` or `not marked: <why>`) and the open findings.
 
 A nested call that ends `failed`, or `blocked` without the user's answer, ends that task's chain, recorded with the skill and its reason. Nothing a phase left (window, status, documents) is undone. A refine whose Report leaves the plan `not marked` ends the chain too, with the open findings it names: an unreviewed plan is not delivered. Go on with the next task.
