@@ -30,7 +30,7 @@ The caller supplies one of two forms; direct use always has the range form.
 - **Range**, for a task that is the changes of a commit range. A complete task (round 1, final pass, disposition round, direct use) is `<fixed base>..<reviewed commit>`; a scoped round is `<fix commit>^..<fix commit>`.
 - **Files**, for a task that is named whole files whose history is no single task range: the documents `refining-task-docs` reviews, already committed between other tasks' commits when the loop starts. The complete passes (round 1, final pass, disposition round) name the files as they are at the reviewed commit, by repository-relative path; a scoped round is still the range of its fix commit.
 
-The reviewed commit is the HEAD of the tree the attempt runs in: the task checkout, or the clone in direct use. For a document review that tree is the docs repository, the one holding the task's commits; the context file names the project checkout as related code.
+The reviewed commit is the HEAD of the tree the attempt runs in: the task checkout, the direct-use clone, or the snapshot of a files-form task. For a document review the context file names the run documents in that snapshot and the project checkout as related code.
 
 ### Added lines
 

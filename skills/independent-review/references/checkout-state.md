@@ -27,7 +27,7 @@ On native Windows run the same four in PowerShell 7.4 or later (earlier versions
 
 At entry and continuation also record `git rev-parse --show-toplevel`, the branch (`symbolic-ref --quiet --short HEAD`, or the caller's expected detached state) and HEAD, and check them against the task identity; a mismatch blocks until reconciled.
 
-Compare before and after stdout as bytes (`cmp`, `fc.exe /b`), keeping each comparison's exit: 0 equal, 1 different, other unavailable. Any difference, status-only included, is inspected and disposed of. A parallel review uses one shared before/after set; clone mode records both checkouts. Report **unchanged recorded Git evidence**, never proof that all bytes stayed unchanged.
+Compare before and after stdout as bytes (`cmp`, `fc.exe /b`), keeping each comparison's exit: 0 equal, 1 different, other unavailable. Any difference, status-only included, is inspected and disposed of. A parallel review uses one shared before/after set; direct-use clone mode records both checkouts. Report **unchanged recorded Git evidence**, never proof that all bytes stayed unchanged.
 
 ## Direct-use preflight
 
@@ -58,8 +58,7 @@ Then compare a fresh boundary of every monitored tree with the phase's saved bef
 - **Failed after:** record every other condition; without a proven difference the result is `invalid: state verification unavailable: <error>`, spending the review's budget (a suite failure blocks before reviewers and spends none).
 - **Retry, rerun, reuse or new baseline:** unchanged evidence continues; a difference returns `checkout changed` for the original phase's adjudication; persistent unavailability blocks. An unchanged continuation keeps the invalid outcome, charged once; no resume double-charges or resets a budget.
 - **Same-HEAD resume** (`scratch` or `invalidating`): needs unchanged evidence against the pre-interruption baseline before the answer is applied.
-- **New-HEAD reconciliation:** needs an explicit reconciled baseline, a new target and no unexplained residual change; old review answers do not apply, except under Unrelated parallel commits, and suite applicability is refreshed.
-- **Unrelated parallel commits:** a caller whose own rule admits them (`review-fix-loop`'s [document review](../../review-fix-loop/SKILL.md#4-validate-and-decide)) records the moved HEAD with its ancestry and changed-path evidence and takes a fresh boundary on the new HEAD as the reconciled baseline. Answers on the earlier HEAD keep their validity and nothing is spent, because no reviewed path changed. Without such a rule a moved HEAD is New-HEAD reconciliation.
+- **New-HEAD reconciliation:** needs an explicit reconciled baseline, a new target and no unexplained residual change; old review answers do not apply, and suite applicability is refreshed.
 
 A proven difference keeps `checkout changed` precedence even beside errors. Preserve outputs, unexpected content and diffs externally with their source; a read failure alone is no write claim. Never reset unexpected writes or fold them into commits.
 

@@ -21,7 +21,7 @@ The assignments are `<place>/codex` and `<place>/claude`, each with its [command
 
 Direct use takes target, preflight and requirements from [Direct use](direct-use.md), running its preflight before the suite and any launch; it reviews with the final-pass kind, prior findings `None`, numbering from `D1`.
 
-`<dual dir>` lies outside the checkout: the caller's round directory, else a fresh temporary directory. It holds `state.md`, one attempt directory per attempt at `review/<codex|claude>/attempt-<n>/` and `cross-check/<codex|claude>/attempt-<n>/`, and `report.md`. When **Direct use** calls for a clone, make one at `<dual dir>/tree` for both reviewers and every phase on that commit; every state check covers it and the user's checkout. Write `state.md` per [dual record](dual-record.md) now and update it after every attempt and phase.
+`<dual dir>` lies outside the checkout: the caller's round directory, else a fresh temporary directory. It holds `state.md`, one attempt directory per attempt at `review/<codex|claude>/attempt-<n>/` and `cross-check/<codex|claude>/attempt-<n>/`, and `report.md`. When **Direct use** calls for a clone or the task uses the files form, make one at `<dual dir>/tree` for both reviewers and every phase on that commit; a document review monitors only the snapshot, and a direct-use clone also monitors the user's checkout. Write `state.md` per [dual record](dual-record.md) now and update it after every attempt and phase.
 
 Resolve the checks by the [suite contract](checkout-state.md#resolve-checks-and-bind-suite-evidence), accepting the caller's resolved set. The commands, their results and the remaining obligations reach the reviewers as data in the context files and cross-check prompts.
 
@@ -29,7 +29,7 @@ Resolve the checks by the [suite contract](checkout-state.md#resolve-checks-and-
 
 This session runs required complete suites in the reviewed tree, one at a time, before any reviewer: it accepts applicable retained coverage or runs the missing checks under the [suite contract](checkout-state.md#resolve-checks-and-bind-suite-evidence), keeping original runs and current-target acceptances. When a requirement names the reviewer as the one who runs a check, that phase runs the two reviewers one after the other, without the dual line and with the reviewer-run line, so no two complete suites run at once. Scoped loop rounds may carry passing affected checks with broader coverage pending; the final review needs complete applicable coverage or the missing runs, with [merge-candidate checks](checkout-state.md#merge-candidate-checks) still pending.
 
-Every suite phase has before/after Git evidence (both trees in clone mode). A suite write is preserved and returned as `checkout changed: <state.md>` before any reviewer launches. A capture failure blocks before reviewers and spends no attempt. A failed suite goes to direct-use reviewers as it is and makes Verification incomplete; a loop caller keeps its stricter gate.
+Every suite phase has before/after Git evidence (the snapshot alone for document reviews). A suite write is preserved and returned as `checkout changed: <state.md>` before any reviewer launches. A capture failure blocks before reviewers and spends no attempt. A failed suite goes to direct-use reviewers as it is and makes Verification incomplete; a loop caller keeps its stricter gate.
 
 ## 3. Review phase
 
@@ -90,7 +90,7 @@ The derived verdict is `CHANGES` when a confirmed finding is critical, important
 Every interrupted phase follows [Phase recovery and resume](checkout-state.md#phase-recovery-and-resume), pending windows first.
 
 - **Same HEAD:** both answers need unchanged evidence against the pre-interruption baseline in every monitored tree, else `checkout changed` again. Then `invalidating` spends one attempt per reviewer in the phase (none for the suite) and `scratch` reuses otherwise-valid answers without spending. A completed writing suite with restoration proven is kept, not rerun.
-- **New HEAD:** with the caller's new target, a recorded reconciled baseline and no unexplained residue, apply the answer's spending, void earlier review answers, refresh suite applicability and restart review on the new commit (direct use: `<base>..<new commit>`). Spent attempts, ledger and `Next D` are never reset. When the caller records the move as [unrelated parallel commits](checkout-state.md#phase-recovery-and-resume) and answers `scratch`, otherwise-valid answers are kept as on the same HEAD, each with its own reviewed commit, and the review continues on the new commit with its target paths unchanged: no restart, nothing spent. A reviewer still to answer reviews the same target, a range (a scoped round's `<fix commit>^..<fix commit>`) unchanged and files at the new commit, byte-identical to the reviewed commit, and its answer counts for the same phase; the new commit is the launch and state baseline, the reviewed commit of the kept answers their provenance.
+- **New HEAD:** with the caller's new target, a recorded reconciled baseline and no unexplained residue, apply the answer's spending, void earlier review answers, refresh suite applicability and restart review on the new commit (direct use: `<base>..<new commit>`). Spent attempts, ledger and `Next D` are never reset.
 
 ## Budget
 

@@ -46,10 +46,11 @@ With `--dual`, follow [the dual review](references/dual.md) instead: it runs eve
 
 1. **Identity.** Verify the requested checkout, branch and HEAD by [checkout state](references/checkout-state.md#record-and-compare-git-evidence).
 2. **Attempt directory.** A fresh directory outside every checked tree holds the prompt, `context.md`, answer, logs, Git evidence, preserved diff, `findings.md` and `result.md`.
-3. **Target.** An [empty target](references/review-wrapper.md#empty-target) launches nothing and spends no attempt.
-4. **Before.** Record the four Git commands in every monitored tree; a failed boundary launches nothing and spends no attempt.
-5. **Run.** One attempt through the guide of the place: `background` → [CLI reviewers](references/cli-reviewers.md), `window` → [window reviewers](references/window-reviewers.md).
-6. **After.** Record and compare the four commands again, after the window guide's stopped-process barrier for a window. A parallel caller uses one shared before and one shared after set; clone mode covers both trees. Carry the reference's evidence limits in every record.
+3. **Snapshot.** For a files-form task, including its scoped fix ranges, clone the docs repository at the reviewed commit using [Direct use](references/direct-use.md) step 4 (under `--dual`, use the shared `<dual dir>/tree`). Only the snapshot is monitored. Name target and context documents inside it and read project rules and related code in the project checkout. A failed clone blocks before launch and spends nothing.
+4. **Target.** An [empty target](references/review-wrapper.md#empty-target) launches nothing and spends no attempt.
+5. **Before.** Record the four Git commands in every monitored tree; a failed boundary launches nothing and spends no attempt.
+6. **Run.** One attempt through the guide of the place: `background` → [CLI reviewers](references/cli-reviewers.md), `window` → [window reviewers](references/window-reviewers.md).
+7. **After.** Record and compare the four commands again, after the window guide's stopped-process barrier for a window. A parallel caller uses one shared before and one shared after set; a direct-use clone covers both trees. Carry the reference's evidence limits in every record.
 
 ## Validate
 
