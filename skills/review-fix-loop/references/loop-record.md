@@ -51,6 +51,7 @@ Acceptance: <current committed target; original-run/acceptance links; intervenin
 State: <before/after Git output/exit/diagnostic paths; comparison result/exits/errors; retained recovery baseline>; ignored files and untracked-file contents not covered; Git flags/normalization may hide bytes; nested repositories/submodules not recursively covered; transient restored writes not detected
 Verification: complete | incomplete: <checks/coverage gaps>
 Pending-round retry count: <retained across reconciliation; dual: spent attempts per reviewer per call in the round's state.md>
+Parallel commits: <None | <old>..<new>: commits (git log --oneline), changed paths, command exits and evidence paths; recorded, not spent>
 
 ## Finish
 Status: <running | clean | clean except disputed | blocked: reason>
@@ -58,7 +59,7 @@ Final reviewed commit: <commit of the last valid review>; final HEAD: <HEAD, wit
 Last derived verdict: <CLEAN|CHANGES, derived by the session from the native report; after a minor-only fix commit left without review: the last review's derived verdict as recorded, plus "minor fixes <IDs> in <commit> closed without review"; if dispute-only CHANGES closes, preserve it and explain why all other completion conditions hold; dual: derived <..>, derived codex <..>, claude <..>>
 Final composed verification: <current committed target; original runs/tested states and acceptance links; retained/fresh passing coverage per required item; satisfied phase/producer obligations; actual full executions distinguished from composed coverage; pending/failed/unavailable checks>
 Decisions/candidates: <disputed both positions and fix-or-dismiss question; minors deferred at the round limit; outside-scope; unresolved findings; dual: rejected by cross-check with both positions>
-Squash command for the user (not executed): <command per `review-fix-loop` step 5>
+Squash command for the user (not executed): <command per `review-fix-loop` step 5> | none: parallel commits <short SHAs> in the loop's range
 ```
 
 ## Dual rounds
@@ -69,4 +70,4 @@ Resolve both assignments by [dual settings](../../independent-review/references/
 - **Result.** A `report.md` completes the round. Keep its derived verdict and both reviewers' verdicts. Adjudicate confirmed findings, including unrated ones. Carry round 1 report candidates to the final pass; carry final or disposition candidates as prior findings to the first scoped round, or report them to the user. Do not fix a dual report candidate on the loop owner’s evidence alone.
 - **Cross-check decisions.** Keep each rejected finding closed with its raiser, source ID, original claim and verifier evidence. Record a repeat without new evidence as `repeat, unchanged`; append new evidence to a renewed rejection. A confirmation returns to ordinary adjudication.
 - **Scoped round.** Use one reviewer opposite the loop owner, with that reviewer's recorded command, place and settings. Apply ordinary single-attempt, candidate and retry rules. Assign new in-scope findings from `Next D`, recording `raised by <system> <source ID>; no cross-check`. If an older record already has a started scoped dual review (`state.md` exists), finish it as dual.
-- **Interrupted round.** A system-qualified block keeps its reason. On `checkout changed: <state.md>`, apply step 4's ownership rule; an unattributable parallel write is invalidating unless demonstrably unrelated scratch. Continue by [State and resume](../../independent-review/references/dual.md#state-and-resume) with the recorded state and write decision.
+- **Interrupted round.** A system-qualified block keeps its reason. On `checkout changed: <state.md>`, apply step 4's ownership rule; an unattributable parallel write is invalidating unless demonstrably unrelated scratch, or, in a document review, unrelated parallel commits by step 4, answered `scratch`. Continue by [State and resume](../../independent-review/references/dual.md#state-and-resume) with the recorded state and write decision.
