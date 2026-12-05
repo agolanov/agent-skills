@@ -44,9 +44,9 @@ Before launch apply the [suite contract](references/checkout-state.md#resolve-ch
 
 With `--dual`, follow [the dual review](references/dual.md) instead: it runs every attempt through these sections.
 
-1. **Identity.** Verify the requested checkout, branch and HEAD by [checkout state](references/checkout-state.md#record-and-compare-git-evidence).
+1. **Identity.** For a files-form task verify the live docs checkout’s top level and branch here and its pinned commit in the snapshot. Otherwise verify the requested checkout, branch and HEAD by [checkout state](references/checkout-state.md#record-and-compare-git-evidence).
 2. **Attempt directory.** A fresh directory outside every checked tree holds the prompt, `context.md`, answer, logs, Git evidence, preserved diff, `findings.md` and `result.md`.
-3. **Snapshot.** For a files-form task, including its scoped fix ranges, clone the docs repository at the reviewed commit using [Direct use](references/direct-use.md) step 4 (under `--dual`, use the shared `<dual dir>/tree`). Only the snapshot is monitored. Name target and context documents inside it and read project rules and related code in the project checkout. A failed clone blocks before launch and spends nothing.
+3. **Snapshot.** For a files-form task, including its scoped fix ranges, clone the docs repository at the reviewed commit using [Direct use](references/direct-use.md) step 4 (under `--dual`, use the shared `<dual dir>/tree`). Only the snapshot is monitored. Name target and context documents inside it and read project rules and related code in the project checkout. Require the snapshot HEAD to equal the pinned SHA, every run document to resolve to committed content inside it, and the launch to preserve the source checkout’s permission restrictions. If cloning or any prerequisite fails, block before launch without spending an attempt.
 4. **Target.** An [empty target](references/review-wrapper.md#empty-target) launches nothing and spends no attempt.
 5. **Before.** Record the four Git commands in every monitored tree; a failed boundary launches nothing and spends no attempt.
 6. **Run.** One attempt through the guide of the place: `background` → [CLI reviewers](references/cli-reviewers.md), `window` → [window reviewers](references/window-reviewers.md).
