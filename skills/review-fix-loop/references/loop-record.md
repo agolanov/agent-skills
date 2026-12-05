@@ -7,6 +7,7 @@ The one format of the loop record, kept outside the checkout (an existing task l
 Status: running
 Checkout: /absolute/task
 Branch: feature/task
+Squash identity: <absolute Git directory and full symbolic HEAD ref recorded at entry | detached | unavailable>
 Base: <fixed base>
 Pre-loop HEAD (squash anchor): <last task commit before the loop>
 Own commits (in order): <append each full SHA when made, including the optional task-state commit>
