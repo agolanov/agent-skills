@@ -9,6 +9,7 @@ Checkout: /absolute/task
 Branch: feature/task
 Base: <fixed base>
 Pre-loop HEAD (squash anchor): <last task commit before the loop>
+Own commits (in order): <append each full SHA when made, including the optional task-state commit>
 Target form: range | files: <repository-relative paths>
 Related code: <absolute project checkout for a document review | None>
 Requirements/rules/checks: <links or concise text>
