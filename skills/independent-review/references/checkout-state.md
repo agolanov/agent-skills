@@ -58,7 +58,8 @@ Then compare a fresh boundary of every monitored tree with the phase's saved bef
 - **Failed after:** record every other condition; without a proven difference the result is `invalid: state verification unavailable: <error>`, spending the review's budget (a suite failure blocks before reviewers and spends none).
 - **Retry, rerun, reuse or new baseline:** unchanged evidence continues; a difference returns `checkout changed` for the original phase's adjudication; persistent unavailability blocks. An unchanged continuation keeps the invalid outcome, charged once; no resume double-charges or resets a budget.
 - **Same-HEAD resume** (`scratch` or `invalidating`): needs unchanged evidence against the pre-interruption baseline before the answer is applied.
-- **New-HEAD reconciliation:** needs an explicit reconciled baseline, a new target and no unexplained residual change; old review answers do not apply, and suite applicability is refreshed.
+- **New-HEAD reconciliation:** needs an explicit reconciled baseline, a new target and no unexplained residual change; old review answers do not apply, except under Unrelated parallel commits, and suite applicability is refreshed.
+- **Unrelated parallel commits:** a caller whose own rule admits them (`review-fix-loop`'s [document review](../../review-fix-loop/SKILL.md#4-validate-and-decide)) records the moved HEAD with its ancestry and changed-path evidence and takes a fresh boundary on the new HEAD as the reconciled baseline. Answers on the earlier HEAD keep their validity and nothing is spent, because no reviewed path changed. Without such a rule a moved HEAD is New-HEAD reconciliation.
 
 A proven difference keeps `checkout changed` precedence even beside errors. Preserve outputs, unexpected content and diffs externally with their source; a read failure alone is no write claim. Never reset unexpected writes or fold them into commits.
 
