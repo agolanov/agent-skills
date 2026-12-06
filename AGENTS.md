@@ -90,3 +90,7 @@ python3 tests/refine/tools/stub_reviewer.py \
 ```
 
 Keep synthetic protocol results separate from real reviewer runtime/model/effort proof. Save baseline/green iterations, actual calls, targets, commit/check evidence and limitations in ignored test notes.
+
+## Integration checks
+
+A landing without review (`delivering-task`'s [landing reference](skills/delivering-task/references/landing.md)) runs one integration check on the exported merged tree, from the main checkout: `bash tests/independent-review/tools/check-links.sh <export>/skills`, which must exit 0. It resolves every relative inline Markdown link written `[text](path#anchor)`, without a title, and its `#anchor`; reference-style links (`[text][label]`) and links with a title (`[text](path "title")`) are outside it, and the skills use neither form. The script lives in ignored test material: where it is absent, or no bash is available, the check is unavailable and the landing takes the rerun path with an exclusive reservation.
