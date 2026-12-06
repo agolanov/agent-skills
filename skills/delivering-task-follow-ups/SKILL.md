@@ -7,7 +7,7 @@ description: Use when findings left in a delivered task's follow-ups files need 
 
 `delivering-task-follow-ups <follow-ups file|directory>... [--run inline|background|window] [--model M|cli-default] [--effort E|cli-default] [--agent <claude|codex>[:<command>]] [--parallel N] [--impl solo|subagents|direct] [--reviewer-run background|window] [--reviewer-model M|cli-default] [--reviewer-effort E|cli-default] [--reviewer-agent <claude|codex>[:<command>]] [--reviewer-dual] [--language "<free-form language>"] [--auto]`
 
-The **fixer**, the session performing this skill, gives every finding one outcome: **fix** (fixed in the batch), **drop** (removed with no change), **brief** (moved into a task brief for the [chain](#chain)) or **keep** (left in its file because the user chose so or a blocker held). The fixes form one **batch**, made by the fixer itself on the main branch of the project checkout with no worktree, spec, plan or implementing subagent per finding: the checks run once after all fixes, one commit holds the batch and one `review-fix-loop` reviews it. Use a [researcher](#difficult-findings) when the cause or safe fix remains unclear. A brief of the class Brief goes to `delivering-task` as written; a brief of the class Plan goes through `planning-task-docs` and `refining-task-docs` first. The aim: the run ends with no finding left in the input files other than those kept by the user's choice or a blocker.
+The **fixer**, the session performing this skill, gives every finding one outcome: **fix** (fixed in the batch), **drop** (removed with no change), **brief** (moved into a task brief for the [chain](#chain)) or **keep** (left in its file because the user chose so or a blocker held). The fixes form one **batch**, made by the fixer itself on the main branch of the project checkout with no worktree, spec, plan or implementing subagent per finding: the checks run once after all fixes, one commit holds the batch and one `review-fix-loop` reviews it. Use a [researcher](#difficult-findings) when the cause or safe fix remains unclear. A brief of the class Brief goes to `delivering-task` as written; a brief of the class Plan goes through `planning-task-docs` and `refining-task-docs` first. The aim: the run ends with no finding left in the input files other than those kept by the user's choice or a blocker. Further [generations](#next-generation) of the same run settle the findings the run's own review and deliveries leave.
 
 Keys:
 
@@ -103,7 +103,7 @@ Verify is done when every required check has an exit, an unavailable reason or a
 When the batch commit holds at least one fixed finding, perform the installed `review-fix-loop` `inline` in this session, which is its loop owner, with `--reviewer-run`, `--reviewer-model`, `--reviewer-effort` and `--auto` as given and the system key the keys name (`--claude`, `--codex` or `--dual`, as `--<system>=<command>` when `--reviewer-agent` carries a [launch command](../child-sessions/references/run-contract.md#launch-command); none without `--reviewer-agent` and `--reviewer-dual`, so the reviewer is the system opposite to the fixer's). Select's answer is the request's authorization of its task-state and fix commits on the main branch, so it asks no branch confirmation. Its step 1 scope:
 
 - **Task:** the project checkout and its main branch; the fixed task base is the full HEAD before the batch commit.
-- **Requirements:** each fixed finding's line with the change made for it.
+- **Requirements:** each fixed finding's line with the change made for it. The same defect as a fixed finding, found elsewhere in the project, belongs to that finding: it is fixed in the round, not outside scope.
 - **Task paths:** none; the uncommitted paths recorded in Fix 1 are unrelated work, excluded.
 - **Checks:** the Verify checks that are commands form its suite, which it runs by its own rules. The agent-run checks are evidence, passed as completed results with their record paths and never part of the suite; its fixes start no new agent run. A required check Verify reported unavailable is passed as unavailable coverage, so the review cannot end clean; report that with its result. Pass each merge-candidate check as `pending: merge candidate` with its command.
 
@@ -113,11 +113,11 @@ After review and before Chain, run the loop's pending candidate checks once on i
 
 A failure the batch caused on that candidate authorizes one corrective commit. Confirm that a scoped round fits the loop limit, apply [the affected-check gate](../review-fix-loop/SKILL.md#2-commit-the-reviewed-state) with the full candidate commands still pending, and resume the same loop record on the corrective commit. After a successful review of the correction, run every pending candidate check on the resulting HEAD whose previous pass cannot be retained. Report any remaining failures or pending checks and leave the commits on main. For failures outside the batch, follow the project rules or report them.
 
-After candidate checks and any corrective review, write the loop's deferred, outside-scope and disputed findings by `delivering-task`'s [Write follow-ups](../delivering-task/references/follow-ups.md) with `--doc <dir>/<stem>-fixes.md`, where `<dir>` and `<stem>` are the directory and the stem without `-follow-ups` or `-tails` of the first follow-ups file Input took (no document needs to exist at that path), `--branch fixes-<batch commit sha7>`, `--head` the last reviewed HEAD and `--checkout` the repository holding `<dir>`. Its Commit section decides whether the file is committed or written locally. With no such finding, write nothing. If writing the follow-ups creates a commit on main, apply the suite contract to retain candidate results for unchanged inputs and report any invalidated checks as `pending: merge candidate` with their commands on the new HEAD.
+After candidate checks and any corrective review, write the loop's deferred, outside-scope and disputed findings by `delivering-task`'s [Write follow-ups](../delivering-task/references/follow-ups.md) with `--doc <dir>/<stem>.md`, where `<dir>` and `<stem>` are the directory and the stem without `-follow-ups` or `-tails` of the first follow-ups file the run's first generation took (no document needs to exist at that path), so that they go into `<stem>-follow-ups.md` as a new section, the file recreated if this run deleted it, `--branch fixes-<batch commit sha7>`, `--head` the last reviewed HEAD and `--checkout` the repository holding `<dir>`. Its Commit section decides whether the file is committed or written locally. With no such finding, write nothing. If writing the follow-ups creates a commit on main, apply the suite contract to retain candidate results for unchanged inputs and report any invalidated checks as `pending: merge candidate` with their commands on the new HEAD.
 
 ## Chain
 
-After Review, follow the [delivery chain](references/chain.md) when selected briefs exist. Otherwise go to Report.
+After Review, follow the [delivery chain](references/chain.md) when selected briefs exist. Otherwise go to [Next generation](#next-generation).
 
 ### Plan and refine
 
@@ -131,11 +131,19 @@ After Review, follow the [delivery chain](references/chain.md) when selected bri
 
 [Chain calls](references/chain.md#nested-calls) use the shared phase contract.
 
+## Next generation
+
+The user's input is generation 1. The next generation's input is the follow-ups file Review wrote and each follow-ups file a chain delivery reported, and no other file. With a finding in them, go back to [Recheck](#recheck) with those files; with none, go to [Report](#report). In a later generation:
+
+- **Recheck:** a finding this run wrote is current by its record; establish only whether it is confirmed, and its solution.
+- **Select:** the first generation's answer covers fix and drop, which apply with no question. Ask only about the proposed briefs, in one question for the generation (under `--auto`, routed as Select says).
+- **Limit:** with findings left after generation 5, ask before each further generation whether to run it or go to Report; under `--auto`, go to Report.
+
 ## Report
 
-Account for every input finding. A written brief is an intermediate result: report its chain's delivery result or the concrete stop and remaining work. Completing the direct batch alone does not complete the selected brief tasks.
+One Report follows the last generation. Account for every finding of every generation. A written brief is an intermediate result: report its chain's delivery result or the concrete stop and remaining work. Completing the direct batch alone does not complete the selected brief tasks.
 
-- A table of every finding: `# | file | class | outcome` (fixed, `dropped: resolved`, `dropped: declined — <reason>`, brief `<brief file name>`, kept with reason, abandoned with reason). Below it, each declined finding's line verbatim with the reason in one clause: a follow-ups file the project ignores has no commit holding it.
+- A table of every finding: `# | gen | file | class | outcome` (fixed, `dropped: resolved`, `dropped: declined — <reason>`, brief `<brief file name>`, kept with reason, abandoned with reason). Below it, each declined finding's line verbatim with the reason in one clause: a follow-ups file the project ignores has no commit holding it.
 - The files changed, each Verify check, run once under Verify, with its command and exit (or its unavailable reason), each merge-candidate check with the HEAD and exit of every run or the reason it did not run, and every finding still uncovered with its reason. Give the batch commit SHA or `not committed: <reason>` and list the follow-ups files updated, deleted or left local.
 - Each research assignment: finding numbers, agent identity, requested and effective model/effort with evidence or unavailable reason, result location, and how its findings were checked and used.
 - The review: the batch review's reviewer system (the key passed, or the system opposite to the fixer's), `review-fix-loop`'s final verdict, rounds and commits, its deferred and disputed findings, and the follow-ups file they were written to with its count and commit (or where it was written locally); or `review skipped: no fixed finding`.
@@ -145,4 +153,4 @@ Account for every input finding. A written brief is an intermediate result: repo
 - What remains, as commands to run by hand:
   - each task whose chain ended, with the next skill for it (`planning-task-docs <brief>`, `refining-task-docs <plan>`, `delivering-task <plan>`, or `delivering-task <plan> --resume` when its delivery left a branch or worktree; for a Brief task `delivering-task <brief>`, or `delivering-task <brief> --resume` likewise), and where to look (the nested call's brief and status file, its last phase's handoff record including the queue record/state file for a queue, and the worker status file and window its Report names). After a stop inside a cycle, a rerun derives states from Git and the documents: a planner/refiner's live window is its skill's own refusal when that call runs again; a delivery branch/worktree takes resume or discard. Settle Earlier runs before another watcher on a possibly live child;
   - each follow-ups file still holding kept findings, with its count of `- ` lines, and anything noticed outside the chosen findings;
-  - each follow-ups file the review or the delivered tasks left, for another `delivering-task-follow-ups` run. This run does not take them up itself.
+  - each follow-ups file left after the last generation, for another `delivering-task-follow-ups` run.
