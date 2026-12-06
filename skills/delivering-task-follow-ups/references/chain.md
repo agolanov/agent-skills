@@ -1,6 +1,6 @@
 # Chain
 
-After Review, run the selected Brief and Plan tasks. Brief tasks go directly to delivery; Plan tasks go through Plan and refine first. A failed task stops at its first incomplete phase, and the other tasks continue.
+After the batch's landing, from main, run the selected Brief and Plan tasks. Brief tasks go directly to delivery; Plan tasks go through Plan and refine first. A failed task stops at its first incomplete phase, and the other tasks continue.
 
 ### Nested calls
 
