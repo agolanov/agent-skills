@@ -12,7 +12,8 @@ A brief is the task document `delivering-task <brief>` implements for a Brief gr
 # <group title>
 
 **Source follow-ups:** <follow-ups path relative to the project checkout> (<its section heading without `## `>), <one per section the group's findings come from, comma-separated>
-**Route:** <deliver as written | plan first: <rules | open decision | structure> — <the reason in one sentence>>
+**Route:** <deliver as written | plan first: <every reason of the group, comma-separated, from rules, open decision, structure> — <the reasons in one sentence>>
+Auto: <yes under `--auto` | no>
 
 <Goal: two to four sentences: what the task changes, and why these findings belong in one task.>
 
