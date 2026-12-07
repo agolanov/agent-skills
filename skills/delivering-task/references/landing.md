@@ -73,7 +73,7 @@ A single root, a follow-ups fixer and a phase-alone Accept poll in place; a phas
 A lock or reservation is **stale** when any of these holds:
 
 - its landing state file no longer exists (a cleared runtime directory means the holder is gone), shows `landed` or `stopped`, or names another branch or main checkout;
-- its branch no longer exists (`git -C <main> rev-parse -q --verify refs/heads/<branch>` exits 1);
+- its branch no longer exists (`git -C <main> show-ref --verify --quiet refs/heads/<branch>` exits 1);
 - for a reservation only: main's HEAD already holds the owner's `Head:` (`git -C <main> merge-base --is-ancestor <Head> <main HEAD>` exits 0: that landing already merged). A branch name reused by a later run carries a new head, so a merge subject alone is no evidence. The lock does not use this rule: its holder still verifies and runs the post-merge checks after its merge;
 - its `Renewed:` time is older than the limit: 20 minutes for the lock, 2 hours for a reservation. A lock directory without an owner file (its lander died between `mkdir` and the write) is stale once its own modification time is older than the lock's limit.
 
