@@ -29,7 +29,7 @@ Settle the findings left after a delivered task.
 
 | Skill | Description |
 |-------|-------------|
-| `delivering-task-follow-ups` | Settle a task's follow-ups from one invocation, closing every finding: investigate difficult causes with a stronger research subagent, fix confirmed defects directly on the main branch in one batch, checked once, committed and reviewed with `review-fix-loop`, drop the resolved ones and those shown not to need a change, with the reason recorded, and turn the harder findings into task briefs that carry the chosen solution and are delivered straight from the brief; a spec and plan are written only for the tasks that need them; then it repeats for the findings its own review and deliveries leave, up to five generations. |
+| `delivering-task-follow-ups` | Settle a task's follow-ups from one invocation, closing every finding: investigate difficult causes with a stronger research subagent, fix confirmed defects directly on the main branch in one batch, checked once, committed and reviewed with `review-fix-loop`, drop the resolved ones and those shown not to need a change, with the reason recorded, and turn the harder findings into task briefs that carry the chosen solution and are delivered straight from the brief; a spec and plan are written only for the tasks that need them, and small owner decisions are asked at the start instead of sending the task to planning; then it repeats for the findings its own review and deliveries leave, up to five generations. |
 
 ### Decisions
 
