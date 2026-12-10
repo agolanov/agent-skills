@@ -27,15 +27,15 @@ Assignment: <background|window>/<codex|claude>[ via <command>], model <exact>, e
 Settings evidence: <requested and observed model/effort, the record read, unverified fields; dual: per reviewer>
 Round limit: 20 <or explicit user limit; raised to <n> at a checkpoint>
 Reviewer settings by target: initial settings on every round; <explicit user final-pass settings, if any>
-Completed rounds: 0
+Completed rounds: <n valid results; 0 at the start>
 Checkpoints (round limit): <not reached | per checkpoint: limit reached; cause; recommendation; answer (stop | <n> more rounds[, reviewer settings]) and who gave it>
-Final pass: not run <or round/commit>
+Final pass: not run | round <n> on <commit>
 Pending round: 1; invalid attempts: 0 of 2 <dual: spent attempts per reviewer per call in the round's state.md>
 Next D: <dual: next free D<n>, starting at 1>
 
 ## Round 1
 Effective reviewer settings: <per system: exact model/effort; dual loop's scoped round: the one reviewer, <system> <model>/<effort>; settings evidence; retained on retry>
-Target: <review kind; range <base>..<head> | files <paths> at <head>; added wrapper line: security | none | decisions only>
+Target: <review kind: round 1 | final pass | scoped round | disposition round; range <base>..<head> | files <paths> at <head>; added wrapper line: security | none | decisions only>
 Reviewed commit: <HEAD>
 Context file: <absolute path of the attempt's context.md>
 Findings file: <absolute path of the attempt's findings.md>
@@ -62,6 +62,16 @@ Final composed verification: <current committed target; original runs/tested sta
 Decisions/candidates: <disputed both positions and fix-or-dismiss question; minors deferred at the round limit; outside-scope; unresolved findings; dual: rejected by cross-check with both positions>
 Squash command for the user (not executed): <command per `review-fix-loop` step 5> | none: <reason from step 5; list own commits>
 ```
+
+## Header updates
+
+The header summarizes the round sections and changes with them:
+
+- `Final pass:` becomes `round <n> on <commit>` when the final pass is launched, before its result, and never returns to `not run`. An invalid final-pass attempt retried within the round's budget is the same round and leaves the line as it is.
+- `Completed rounds:` grows by one when a valid result is recorded in its round section; invalid attempts never change it.
+- `Pending round:` becomes `<n+1>; invalid attempts: 0 of 2` when round `<n>`'s valid result is recorded; each invalid attempt changes only its invalid-attempts count.
+
+Each round section's `Target:` names its review kind by the names of the skill's [review table](../SKILL.md#3-request-independent-review): `round 1`, `final pass`, `scoped round` or `disposition round`. The sections are the evidence: `review-fix-loop` step 5 checks the header against them before it chooses the next review or counts rounds.
 
 ## Dual rounds
 

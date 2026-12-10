@@ -94,7 +94,7 @@ Adjudicate every finding in the record by its normalized severity ([severity map
 
 Fix the round's accepted and minor findings in one commit and apply step 2.3's affected-check gate before committing; a failed check (even PASS text with a nonzero exit) blocks dependent work until resolved within authority. A missing dependency needing broader authority is a reported blocker.
 
-**After the fix commit:**
+**After the fix commit.** Read whether the final pass has run from the record's round sections, not from the header alone: it has run when a round after round 1 has the review kind `final pass` or targets the complete task (a final pass or a disposition round). When the header disagrees with the sections, correct it to match them by the record's [header updates](references/loop-record.md#header-updates), add `Header corrected: <field> <old> → <new>, from round sections` to the current round section, then choose the row. A resumed record does the same before it decides whether the final pass is pending (step 3) or decides an unstarted scoped round by this table.
 
 | State | Next |
 | --- | --- |
@@ -108,7 +108,7 @@ A commit mixing a defect fix with minor fixes takes the second row. A rejection 
 
 **No progress.** When successive rounds return the same finding set with no accepted fix, stop repeating the review: fix confirmed defects within the remaining rounds or mark eligible repeats disputed; an unresolved non-disputed defect blocks.
 
-**Limit.** Every valid result counts as a round, final and disposition passes included; invalid attempts never do. At the limit (completed rounds equal it, loop unfinished) a last fix commit is allowed only when the review it requires still fits, or it requires none. When finishing needs one more review, pause at the checkpoint first. When the user stops there, adjudicate every open finding with a reason; an unresolved accepted defect reports `blocked: round limit` with the next action.
+**Limit.** Every valid result counts as a round, final and disposition passes included; invalid attempts never do. Count completed rounds from the round sections that hold a valid result; when `Completed rounds:` disagrees with that count, correct it and record the correction as after the fix commit, and use the corrected count for the limit and the checkpoint. At the limit (completed rounds equal it, loop unfinished) a last fix commit is allowed only when the review it requires still fits, or it requires none. When finishing needs one more review, pause at the checkpoint first. When the user stops there, adjudicate every open finding with a reason; an unresolved accepted defect reports `blocked: round limit` with the next action.
 
 **Checkpoint.** Ask how to go on, giving each round's target and verdict in one line, the open findings and the cause the record shows (fixes failing their scoped review, findings rejected round after round, real defects closed per round, minor-only rounds). Offer: more rounds, as many as the user names; more rounds with named reviewer settings; stop with `blocked: round limit`, the record kept for a resume with a higher limit or a stronger loop owner (`--run` with `--model`/`--effort`). Recommend continuing, with a number, when each round closed real defects and the open set shrinks; stopping when fixes keep failing or the same kind of finding keeps being rejected. Record cause, recommendation, answer and new limit; reaching a raised limit brings the checkpoint again.
 
