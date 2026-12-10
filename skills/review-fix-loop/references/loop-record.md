@@ -67,7 +67,7 @@ Squash command for the user (not executed): <command per `review-fix-loop` step 
 
 The header summarizes the round sections and changes with them:
 
-- `Final pass:` becomes `round <n> on <commit>` before the final pass's reviewer is started: write that round section's `Target:` line, then this line, then launch. A round section with no result is the pending round, launched or not. It returns to `not run` only at a document review's approved restart, whose complete pass is recorded with the kind `round 1`. An invalid final-pass attempt retried within the round's budget is the same round and leaves the line as it is.
+- `Final pass:` becomes `round <n> on <commit>` before the final pass's reviewer is started: write that round section's `Target:` line, then this line, then launch. A round section with no result is the pending round, launched or not. The `Final pass:` line returns to `not run` only at a document review's approved restart, whose complete pass is recorded with the kind `round 1`. An invalid final-pass attempt retried within the round's budget is the same round and leaves the line as it is.
 - `Completed rounds:` grows by one when a valid result is recorded in its round section; invalid attempts never change it.
 - `Pending round:` becomes `<n+1>; invalid attempts: 0 of 2` when round `<n>`'s valid result is recorded; each invalid attempt changes only its invalid-attempts count.
 
