@@ -67,7 +67,7 @@ Failed, empty, stale or substituted results are invalid. With a caller-supplied 
 
 **Unavailable tool.** When the native tool cannot run (installed `codex review --help` lacks the prompt argument; Claude answers that `/code-review` is unknown or disabled; a window shows the same after its confirmed shutdown), the attempt is `invalid: native review tool unavailable: <system>, <evidence>`; a generic refusal is not this. It is not retried, no other engine or prompt is tried, and the caller reports it blocked.
 
-**Changed checkout.** For shared docs, first classify differences by the caller’s [ownership rule](../review-fix-loop/references/document-review.md#ownership-check) after the shutdown barrier. Any remaining demonstrated difference takes precedence: `checkout changed` in `result.md`, its content and diff preserved outside the checkout, its source identified, returned for the caller's adjudication. This skill never resets or commits a write. A failed Git comparison without a proven difference is `invalid: state verification unavailable: <error>`. Either way record every other completion, settings and coverage condition, for both attempts after a shared failed after check.
+**Changed checkout.** After the shutdown barrier, apply the caller’s [ownership rule](../review-fix-loop/references/document-review.md#ownership-check) for files-form tasks. Return any remaining demonstrated difference as `checkout changed` in `result.md`, preserving its content, diff and available source evidence outside the checkout for the caller. This skill never resets or commits a write. A failed comparison of the ordinary phase captures without a proven difference is `invalid: state verification unavailable: <error>`. Record other completion, settings and coverage conditions for every affected attempt.
 
 For a window, unconfirmed shutdown takes precedence even over a proven difference. Return the shutdown block and record the outcome per the [window barrier](references/window-reviewers.md#stop-confirm-capture-validate).
 
@@ -75,7 +75,7 @@ Every continuation applies [Phase recovery and resume](references/checkout-state
 
 ## Result
 
-After a valid native attempt write `findings.md` and the derived verdict ([Findings and derived verdict](references/review-wrapper.md#findings-and-derived-verdict)); an invalid attempt gets none. Keep the session's suite records apart from the reviewer's checks, apply the [suite contract](references/checkout-state.md#resolve-checks-and-bind-suite-evidence) for the current target and set the [Verification marker](references/checkout-state.md#verification-marker) separately from validity and verdict. Write `<attempt dir>/result.md` for every attempt and return its path:
+After a valid native attempt write `findings.md` and the derived verdict ([Findings and derived verdict](references/review-wrapper.md#findings-and-derived-verdict)); an invalid attempt gets none. Keep the session's suite records apart from the reviewer's checks, apply the [suite contract](references/checkout-state.md#resolve-checks-and-bind-suite-evidence) for the current target and set the [Verification marker](references/checkout-state.md#verification-marker) separately from validity and verdict. Record pending State evidence in `<attempt dir>/result.md`. Once validated, return the result in this form:
 
 ```text
 Result: valid | invalid: <reason> | checkout changed; otherwise valid | checkout changed; otherwise invalid: <reason>

@@ -24,7 +24,7 @@ Under `--auto`, follow [auto.md](../child-sessions/references/auto.md) for decis
 ## 1. Establish scope and reviewer
 
 1. **Scope.** Resolve the absolute task checkout (a worktree included), branch, HEAD, fixed base, requirements and checks. The task is the branch's changes plus task-owned staged, unstaged and untracked files; unrelated work is preserved and listed as excluded. Select requirement files and sections by [Review coverage](../independent-review/SKILL.md#review-coverage). Resolve ambiguous scope first.
-2. **Target form** ([target](../independent-review/references/review-wrapper.md#target)): `range` by default; `files: <paths>` when the caller names whole files with no single task range (`refining-task-docs` does). For a document review the task checkout is the docs repository and the project checkout is related code. Read [document review](references/document-review.md) for its ownership check and the exceptions to step 4’s moved-HEAD rule and step 5’s squash command.
+2. **Target form** ([target](../independent-review/references/review-wrapper.md#target)): `range` by default; `files: <paths>` when the caller names whole files with no single task range (`refining-task-docs` does). In files form the task checkout is the docs repository and the project checkout is related code. Apply [document review](references/document-review.md) for its ownership check and the exceptions to step 4’s moved-HEAD rule and step 5’s squash command.
 3. **Checks.** Resolve the ordered complete-suite and targeted commands with cwd, coverage and phase/producer obligations once, by the [suite contract](../independent-review/references/checkout-state.md#resolve-checks-and-bind-suite-evidence); inspect retained implementation runs before scheduling more. The loop owner runs the checks; reviewers get commands and results as data.
 4. **Merge-candidate checks.** Apply [Merge-candidate checks](../independent-review/references/checkout-state.md#merge-candidate-checks) before each review. Keep deferred commands as `pending: merge candidate` in every context and result, including a blocked result. These commands stay unrun inside the loop and hold back neither clean mode. If a first-time trigger moves a check to before review, apply the affected-check gate and record its result in place of any pending entry. The caller runs candidate checks at delivery's Merge step or after a follow-ups batch review. If the caller will not run them, report them as not run.
 
@@ -70,7 +70,7 @@ Scoped rounds run only after the final pass (step 5). For a check assigned to th
 
 ## 4. Validate and decide
 
-Each attempt returns validated by independent-review as `valid`, `invalid: <reason>`, `checkout changed` or a shutdown `blocked`, with its `result.md` and, when valid, `findings.md` and derived verdict; record them in the round. A result not obtained from independent-review on a recorded commit is an invalid attempt, never a round.
+Record independent-review’s result for each attempt (`valid`, `invalid: <reason>`, `checkout changed` or `blocked: <reason>`), its `result.md` and, when valid, its `findings.md` and derived verdict. A result not obtained from independent-review on a recorded commit is an invalid attempt, never a round.
 
 - **Empty target:** `blocked: empty review target`.
 - **Native tool unavailable:** not retried; `blocked: <reason>`.

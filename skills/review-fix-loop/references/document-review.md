@@ -12,7 +12,7 @@ Each attempt reviews the [pinned documents](../../independent-review/references/
 
 ## Ownership check
 
-The loop owner handles demonstrated writes before evaluating external changes: reviewer writes (including their checks) under step 4, owner-run suite writes under [suite write adjudication](../../independent-review/references/checkout-state.md#run-records-and-applicability). A dual caller passes its write decision through the existing dual resume; an owner-run suite spends no reviewer attempt. Preserve unexplained changes for clarification before charging an attempt. Only external changes reach the ownership decision below. An external merge with unchanged owned paths preserves the pinned review and budget. Keep the evidence of origin and disposition in the round record, including complete producer records when used to rule out a write.
+Report a demonstrated producer write or a change of unknown origin as `checkout changed`, even if the owned-path comparison fails. Preserve unexplained changes for clarification. The owner handles reviewer writes under step 4 and [suite writes](../../independent-review/references/checkout-state.md#run-records-and-applicability) without spending a reviewer attempt on the suite. For an external change, use the comparisons below. If owned paths are unchanged, keep the pinned review without charging for the change. Record the evidence of origin and disposition, including complete producer records when used to rule out a write.
 
 Before launch, after a suite or reviewer stops (once per shared dual phase), on continuation, before fixing and at finishing, run in the docs checkout and keep the command and exit in the round's record:
 
@@ -28,7 +28,7 @@ At this same checkpoint also compare `R` with HEAD and with the index (the same 
   - **Stop:** `blocked: ownership breach: <paths>`.
 
   Recommend continuing when the change looks intended, such as the user's own edit, stopping otherwise. Under `--auto` it is an ordinary blocked question.
-- **Any other exit:** unavailable evidence; block.
+- **Any other exit:** if only the ownership comparison is unavailable, return `blocked: ownership comparison unavailable`. Keep answers pending until State validation succeeds. The comparison costs no reviewer attempt.
 
 ## Finishing
 
