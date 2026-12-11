@@ -31,7 +31,7 @@ Compare before and after stdout as bytes (`cmp`, `fc.exe /b`), keeping each comp
 
 ## Direct-use preflight
 
-Take a fresh boundary immediately before each gate and confirm the checkout’s expected identity. When a gate requires a particular HEAD, compare it explicitly. A direct review resolves its committed target separately. A **clean gate** needs four successful commands, empty status and empty diffs; a dirty direct review reviews the committed state ([direct use](../SKILL.md#direct-use)). Path gates parse the raw NUL-delimited status (two status columns, a space, a path; rename and copy entries carry a second path, both counted) and compare exact repository-relative paths, case and spaces included, never substrings; a status that cannot be parsed or conflicts with the diffs stops the gate.
+Take a fresh boundary immediately before each clean/path gate and confirm HEAD is the required commit. For a direct review preflight, confirm the launch checkout’s identity and resolve its requested commit separately. For shared docs, use the identity and ownership rule above. A **clean gate** needs four successful commands, empty status and empty diffs; a dirty direct review reviews the committed state ([direct use](../SKILL.md#direct-use)). Path gates parse the raw NUL-delimited status (two status columns, a space, a path; rename and copy entries carry a second path, both counted) and compare exact repository-relative paths, case and spaces included, never substrings; a status that cannot be parsed or conflicts with the diffs stops the gate.
 
 - **Follow-ups-only gate:** every affected path equals the one follow-ups file.
 - **Own-paths gate:** no affected path equals a caller-owned file; unrelated dirty paths pass.

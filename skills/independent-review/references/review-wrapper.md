@@ -83,7 +83,7 @@ An empty target launches nothing and spends no attempt. Direct use asks for the 
 <one line on the task; the review kind: complete task | fix commit <sha> of round <n> | decisions only; task-owned paths and exclusions; for a document review, `Related code: <absolute project checkout>`>
 
 ## Requirements
-<requirement documents as paths with the exact relevant sections, or the task text verbatim; applicable project rule files; in direct use, the stated only sources>
+<requirement documents as paths with the exact relevant sections, or the task text verbatim; live project rule files governing the original paths, including nested rules that an external input’s location would miss; in direct use, the stated only sources>
 
 ## Prior findings
 <one line per ledger finding: ID; severity; path:line; scenario and violated requirement; evidence; decision with its basis; fix commit>
