@@ -9,7 +9,7 @@ Below, **the session** is whoever runs `independent-review` for the attempt: the
 Exact text, with the range form of the target:
 
 ```text
-Review the changes <base>..<head> (git diff <base>..<head>). Read the code as committed at the corresponding endpoint.
+Review the changes <base>..<head> (git diff <base>..<head>). Read supporting code at the corresponding commit.
 Read the context file <absolute path> first: it holds what is under review, the requirements this change must satisfy, the prior findings with their decisions, and the check commands.
 Report each finding with its original repository path:line and name the requirement it violates. When a finding repeats a prior finding, start its text with that finding's ID.
 Do not change the checkout. Write the report in English.
@@ -30,11 +30,9 @@ The caller supplies one of two forms; direct use always has the range form.
 - **Range**, for a task that is the changes of a commit range. A complete task (round 1, final pass, disposition round, direct use) is `<fixed base>..<reviewed commit>`; a scoped round is `<fix commit>^..<fix commit>`.
 - **Files**, for a task that is named whole files whose history is no single task range: the documents `refining-task-docs` reviews, already committed between other tasks' commits when the loop starts. The complete passes (round 1, final pass, disposition round) name the files as they are at the reviewed commit, by repository-relative path; a scoped round is still the range of its fix commit.
 
-For ranges whose target differs from the launch HEAD or working files, name the pinned endpoints in the context. Verify that surrounding code used for findings or a clean report came from the corresponding commit (the base for removed lines) or matched its bytes. Live project rules and separately identified related code retain their live sources. Unsupported target reads invalidate the attempt.
+Read the range diff and supporting code at their respective commits. For document tasks, including scoped fixes, resolve each target and context path through its tracked links to a blob at the reviewed commit. Block on a missing, cyclic or out-of-tree input. Use live project rules for the original paths and live related code.
 
-Resolve target and context documents, including in scoped fix rounds, from the reviewed commit. Follow each tracked symlink within that commit’s tree to its final blob, recording the links and referent. Block before launch for a missing, cyclic or out-of-tree input. Read project rules and related code in the live project checkout.
-
-In `context.md`, identify each document by its original path, commit and resolved blob. The reviewer can read the blob from Git. For a tool that takes paths, materialize just those blobs as ordinary files with distinct paths under the external attempt directory, preserving bytes and line numbers. Record the original path, commit, blob and input path under `Under review` for targets and `Requirements` for context. Verify that the native process read the pinned diff or documents and required context from Git or the mapped files. For a live path read, require evidence that the actual bytes read matched the pinned blob. A filename or the checkout’s HEAD alone is insufficient.
+Name the original paths and commits in `context.md`. A tool that needs paths gets separate ordinary files with the committed bytes in the attempt directory. Map these files to the original paths and lines. Verify from the native records that it read the pinned inputs, including required context. A live file read counts only with evidence its bytes matched.
 
 ### Added lines
 
@@ -67,8 +65,8 @@ Nothing else goes into the wrapper: no `Auto:` line (a non-interactive reviewer 
 
 Before the before-evidence of **Launch**, the session checks that the target holds something:
 
-- range: `git -C <launch checkout> diff --quiet <base> <head>` exits 1 (exit 0 is an empty range; any other exit is unavailable evidence and launches nothing);
-- files: `git -C <launch checkout> cat-file -e <head>:<path>` exits 0 for each path.
+- range: `git -C <tree> diff --quiet <base> <head>` exits 1 (exit 0 is an empty range; any other exit is unavailable evidence and launches nothing);
+- files: `git -C <tree> cat-file -e <head>:<path>` exits 0 for each path.
 
 An empty target launches nothing and spends no attempt. Direct use asks for the target as **Direct use** says; `review-fix-loop` reports `blocked: empty review target`.
 
@@ -83,7 +81,7 @@ An empty target launches nothing and spends no attempt. Direct use asks for the 
 <one line on the task; the review kind: complete task | fix commit <sha> of round <n> | decisions only; task-owned paths and exclusions; for a document review, `Related code: <absolute project checkout>`>
 
 ## Requirements
-<requirement documents as paths with the exact relevant sections, or the task text verbatim; live project rule files governing the original paths, including nested rules that an external input’s location would miss; in direct use, the stated only sources>
+<requirement documents as paths with the exact relevant sections, or the task text verbatim; applicable project rule files; in direct use, the stated only sources>
 
 ## Prior findings
 <one line per ledger finding: ID; severity; path:line; scenario and violated requirement; evidence; decision with its basis; fix commit>

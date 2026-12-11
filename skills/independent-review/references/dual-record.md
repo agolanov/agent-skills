@@ -26,9 +26,8 @@ Fresh checks: <run paths; actual commands/cwd/exits/tested state and coverage | 
 Coverage: <per required item: retained | fresh | pending | failed/unavailable; satisfied/pending phase/producer obligations and known limits>
 Ledger: none <or the caller's ledger input, below>; next D: 1
 Phase: suite | review | cross-check | done | blocked
-Block reason: None | checkout changed: direct call ended, confirmed user edit kept <paths; disposition of any separate producer write> | <codex|claude|codex and claude> invalid result (budget exhausted) | <codex|claude|codex and claude> reviewer shutdown unconfirmed (completion recovery pending)
-Interrupted: none <or: checkout changed after <phase> (<reviewers in it> | the suite); answer pending | scratch | invalidating | direct call ended, no answer pending (retain phase, baseline and dispositions); resume refused: monitored content not restored, comparison <path>; retained recovery baseline <path>>
-Producer write: <phase and attempts; attribution, disposition, answer, spend pending | applied once with charge per attempt | None>
+Block reason: None | <codex|claude|codex and claude> invalid result (budget exhausted) | <codex|claude|codex and claude> reviewer shutdown unconfirmed (completion recovery pending)
+Interrupted: none <or: checkout changed after <phase> (<reviewers in it> | the suite); answer pending | scratch | invalidating; resume refused: monitored content not restored, comparison <path>; retained recovery baseline <path>>
 Completion recovery: <None | affected phase/attempts; every participant's owner/name/launch and actual close/alive exits/diagnostics; pending before baseline in every tree; retained spend; saved attempt results; resume via --resume <state.md>, fresh alive 1 for all before final Git comparison/adjudication/retry; --write only for proven-write adjudication after that boundary>
 
 ## Attempts
