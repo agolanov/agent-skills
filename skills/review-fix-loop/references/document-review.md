@@ -12,15 +12,13 @@ Each attempt reviews the [pinned documents](../../independent-review/references/
 
 ## Ownership check
 
-After a suite or reviewer stops, classify every difference from its saved boundary, including untracked paths. Record the evidence and disposition with the captures.
+After a suite or reviewer stops, record each difference from its saved boundary (untracked paths included) and its disposition. At a shared dual boundary classify once for all participants.
 
-- A demonstrated suite or reviewer write returns `checkout changed` for [recovery](../../independent-review/references/checkout-state.md#phase-recovery-and-resume), even on an owned path.
-- An edit attributed to another writer by a commit, merge or the writer’s confirmation goes through the comparisons below. If owned paths are unchanged, retain the otherwise valid review and its budget. Suite results still require matching inputs.
-- Unknown authorship blocks without spending. Ask who made the edit. Under `--auto` too, only evidence or confirmation from the writer can settle that fact. The user can confirm their own edit and answer the ownership question together.
+- If a producer wrote, return `checkout changed` for [write recovery](../../independent-review/references/checkout-state.md#phase-recovery-and-resume). Keep the ownership checkpoint pending until recovery resolves that write. The ownership question cannot accept its residue.
+- Classify a change as external when another writer’s action or confirmation accounts for it, or complete phase records rule out a producer write to it. A commit’s author field alone cannot distinguish sessions. For external changes apply the comparisons below; unchanged owned paths preserve the otherwise valid review and its budget. Check suite input applicability separately.
+- If the origin is unresolved, return `checkout changed` with attribution pending and no spend. The loop owner alone asks for missing facts, reusing the phase’s record. Under `--auto` too, only evidence or the writer’s confirmation settles origin. The user can confirm an owned edit and answer the ownership question together. Otherwise stay blocked.
 
-Resolve those phase differences before applying the outcomes below. At a later pre-fix or finishing checkpoint, changes since the resolved phase are compared directly.
-
-When each attempt ends (once per shared dual phase), before any fix, and once at finishing, run in the docs checkout and keep the command and exit in the round's record:
+At entry when the live HEAD differs from the pinned commit, at each attempt end (once per shared dual phase), before fixing, at continuation and at finishing, compare owned paths in the live docs checkout. Resolve any pending phase first. Between phases use the pinned commit and current state directly; there is no producer to attribute a new edit to. Record the commands and exits:
 
     git -C <docs checkout> --literal-pathspecs diff --quiet <R> -- <run documents>
 
@@ -29,7 +27,7 @@ At this same checkpoint also compare `R` with HEAD and with the index (the same 
 `R` is the attempt's reviewed commit; at finishing, the loop's last commit when it follows the last review, else the last reviewed commit. Before using an unreviewed minor-only fix as that baseline, require its parent to match the last reviewed commit on those paths (the same diff between the two commits); combine any breach on `<last reviewed commit>..<fix parent>` with every breach from the fix to the current HEAD, index and working tree. Ask once, naming the commits and paths from both ranges and any uncommitted edits before accepting a restart.
 
 - **0:** continue from the docs checkout's current HEAD (same top level and branch); nothing is spent. Fix commits go on that HEAD, own paths only.
-- **1:** ownership breach. At phase end this outcome requires a resolved external change; at pre-fix and finishing it also covers subsequent edits. Stop and ask the user, naming the changed documents and their commits (`git --literal-pathspecs log --oneline <R>..HEAD -- <paths>`) or "uncommitted":
+- **1:** ownership breach. At phase end only the external-change route above reaches this decision. Between phases it covers subsequent edits. Stop and ask the user, naming the changed documents and their commits (`git --literal-pathspecs log --oneline <R>..HEAD -- <paths>`) or "uncommitted":
   - **Continue on the new content:** once no uncommitted change to them is left (the user commits or removes it), start again from step 2 with a complete files pass on the current HEAD, even if the old final pass ran; earlier answers no longer apply; the record, round count and round limit carry on. Record the approved commit IDs and owned paths with the decision and pass them to the refiner in the status report.
   - **Stop:** `blocked: ownership breach: <paths>`.
 
