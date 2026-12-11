@@ -75,10 +75,10 @@ Every continuation applies [Phase recovery and resume](references/checkout-state
 
 ## Result
 
-After a valid native attempt write `findings.md` and the derived verdict ([Findings and derived verdict](references/review-wrapper.md#findings-and-derived-verdict)); an invalid attempt gets none. Keep the session's suite records apart from the reviewer's checks, apply the [suite contract](references/checkout-state.md#resolve-checks-and-bind-suite-evidence) for the current target and set the [Verification marker](references/checkout-state.md#verification-marker) separately from validity and verdict. Write `<attempt dir>/result.md` for every attempt and return its path. While the ownership comparison is pending, record that in State and keep any independent invalid reason. For `checkout changed`, “otherwise” reports validity apart from State.
+After a valid native attempt write `findings.md` and the derived verdict ([Findings and derived verdict](references/review-wrapper.md#findings-and-derived-verdict)); an invalid attempt gets none. Keep the session's suite records apart from the reviewer's checks, apply the [suite contract](references/checkout-state.md#resolve-checks-and-bind-suite-evidence) for the current target and set the [Verification marker](references/checkout-state.md#verification-marker) separately from validity and verdict. Write `<attempt dir>/result.md` for every attempt and return its path. Record a pending ownership comparison in State. For either interrupted Result (`checkout changed` or `blocked`), append `; otherwise valid` or `; otherwise invalid: <reason>` for checks apart from State.
 
 ```text
-Result: valid | invalid: <reason> | blocked: ownership comparison unavailable | checkout changed; otherwise valid | checkout changed; otherwise invalid: <reason>
+Result: valid | invalid: <reason> | checkout changed | blocked: ownership comparison unavailable
 Assignment: <background|window>/<codex|claude>[ via <command>], model <exact>, effort <exact>; engine native: codex review | native: /code-review <level | none (cli-default)> | caller-supplied prompt
 Settings evidence: <requested and observed model/effort, the record read; unverified fields named>
 Checkout: <absolute launch checkout, branch and launch HEAD>
