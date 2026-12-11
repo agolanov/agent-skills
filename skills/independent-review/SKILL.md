@@ -44,7 +44,7 @@ Before launch apply the [suite contract](references/checkout-state.md#resolve-ch
 
 With `--dual`, follow [the dual review](references/dual.md) instead: it runs every attempt through these sections.
 
-1. **Identity.** Verify the supplied checkout’s top level, branch and actual HEAD by [checkout state](references/checkout-state.md#record-and-compare-git-evidence). Resolve the requested commit independently in that repository. In shared docs, verify the top level and branch and record the actual HEAD; classify a moved HEAD by the [ownership check](../review-fix-loop/references/document-review.md#ownership-check).
+1. **Identity.** Verify the supplied checkout’s top level, branch and actual HEAD by [checkout state](references/checkout-state.md#record-and-compare-git-evidence). Resolve the requested commit independently in that repository. For a files-form task under `review-fix-loop`, classify movement of the live docs HEAD by the [ownership check](../review-fix-loop/references/document-review.md#ownership-check).
 2. **Attempt directory.** A fresh directory outside every checked tree holds the prompt, `context.md`, answer, logs, Git evidence, preserved diff, `findings.md` and `result.md`.
 3. **Reviewed state.** Run in the checkout the task supplies, preserving its branch, local edits, effective live project rules and permission restrictions. Block before launch if these cannot be preserved. Read the requested committed version from Git when working files differ. Use [pinned inputs](references/review-wrapper.md#target) for document reviews. Run checks only where their inputs match that version, or record the coverage gap.
 4. **Target.** An [empty target](references/review-wrapper.md#empty-target) launches nothing and spends no attempt.
