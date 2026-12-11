@@ -28,7 +28,7 @@ At this same checkpoint also compare `R` with HEAD and with the index (the same 
   - **Stop:** `blocked: ownership breach: <paths>`.
 
   Recommend continuing when the change looks intended, such as the user's own edit, stopping otherwise. Under `--auto` it is an ordinary blocked question.
-- **Any other exit:** if only the ownership comparison is unavailable, return `blocked: ownership comparison unavailable`. Keep the original baseline, answers and budget. On explicit resume, repeat the comparison against the same target and finish validating the saved answers. The comparison itself costs no attempt.
+- **Any other exit:** after the ordinary phase captures succeed, an unavailable comparison blocks with `blocked: ownership comparison unavailable`, subject to the change precedence above. Save the original baseline, answer paths and budget in the round record. Charge independent invalidities once. The comparison spends nothing. On explicit resume repeat it against the same target, then finish [Validate](../../independent-review/SKILL.md#validate) on any saved answers and apply the budget.
 
 ## Finishing
 

@@ -4,7 +4,7 @@
 
 ## state.md
 
-For a pending shared boundary, record every affected attempt’s answer path, `result.md` path and pending State check under Attempts.
+For a pending boundary, keep each affected attempt’s answer and `result.md` paths under Attempts, with the reason State is pending.
 
 ```markdown
 # Dual review state
@@ -30,7 +30,7 @@ Ledger: none <or the caller's ledger input, below>; next D: 1
 Phase: suite | review | cross-check | done | blocked
 Block reason: None | ownership comparison unavailable (interrupted phase, command, exit) | <codex|claude|codex and claude> invalid result (budget exhausted) | <codex|claude|codex and claude> reviewer shutdown unconfirmed (completion recovery pending)
 Interrupted: none <or: checkout changed after <phase> (<reviewers in it> | the suite); answer pending | scratch | invalidating; resume refused: monitored content not restored, comparison <path>; retained recovery baseline <path>>
-Completion recovery: <None | affected phase/attempts; every participant's owner/name/launch and actual close/alive exits/diagnostics; pending before baseline in every tree; retained spend; saved attempt results; resume via --resume <state.md>, fresh alive 1 for all before final Git comparison/adjudication/retry; --write only for proven-write adjudication after that boundary>
+Completion recovery: <None | affected phase/attempts; every participant's owner/name/launch and actual close/alive exits/diagnostics; pending before baseline in every tree; retained spend; saved attempt results; resume via --resume <state.md>, fresh alive 1 for all before final Git comparison/adjudication/retry; apply the recorded write decision under State and resume after that boundary>
 
 ## Attempts
 - codex review: spent 0 of 2

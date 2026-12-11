@@ -75,15 +75,15 @@ Every continuation applies [Phase recovery and resume](references/checkout-state
 
 ## Result
 
-After a valid native attempt write `findings.md` and the derived verdict ([Findings and derived verdict](references/review-wrapper.md#findings-and-derived-verdict)); an invalid attempt gets none. Keep the session's suite records apart from the reviewer's checks, apply the [suite contract](references/checkout-state.md#resolve-checks-and-bind-suite-evidence) for the current target and set the [Verification marker](references/checkout-state.md#verification-marker) separately from validity and verdict. Write `<attempt dir>/result.md` for every attempt and return its path:
+After a valid native attempt write `findings.md` and the derived verdict ([Findings and derived verdict](references/review-wrapper.md#findings-and-derived-verdict)); an invalid attempt gets none. Keep the session's suite records apart from the reviewer's checks, apply the [suite contract](references/checkout-state.md#resolve-checks-and-bind-suite-evidence) for the current target and set the [Verification marker](references/checkout-state.md#verification-marker) separately from validity and verdict. Write `<attempt dir>/result.md` for every attempt and return its path. While the ownership comparison is pending, record that in State and keep any independent invalid reason. For `checkout changed`, “otherwise” reports validity apart from State.
 
 ```text
-Result: valid | invalid: <reason> | blocked: ownership comparison unavailable | checkout changed; otherwise valid | checkout changed; otherwise invalid: <reason> | checkout changed; State pending
+Result: valid | invalid: <reason> | blocked: ownership comparison unavailable | checkout changed; otherwise valid | checkout changed; otherwise invalid: <reason>
 Assignment: <background|window>/<codex|claude>[ via <command>], model <exact>, effort <exact>; engine native: codex review | native: /code-review <level | none (cli-default)> | caller-supplied prompt
 Settings evidence: <requested and observed model/effort, the record read; unverified fields named>
 Checkout: <absolute launch checkout, branch and launch HEAD>
 Target: <review kind; range <base>..<head> | files <paths> at <head>>; reviewed commit <full sha>
-Derived verdict: <CLEAN | CHANGES> (derived by this session from the native report) | none: <invalid attempt | pending State | caller-supplied prompt>
+Derived verdict: <CLEAN | CHANGES> (derived by this session from the native report) | none: <invalid attempt | ownership comparison pending | caller-supplied prompt>
 Findings: <absolute findings.md | None>
 Completion: <producer exit | window status, owned close/alive exits and ownership records>
 State: <per tree: before/after Git output paths, exits, comparison; unchanged recorded Git evidence | changed | unavailable | ownership comparison pending; evidence limits>
