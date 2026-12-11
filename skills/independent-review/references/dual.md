@@ -5,7 +5,8 @@ Codex and Claude review one recorded commit target in parallel, in separate CLI 
 - `<dual dir>/report.md`;
 - `checkout changed: <state.md>`;
 - `blocked: <codex|claude|codex and claude> invalid result` (budget exhausted);
-- `blocked: <codex|claude|codex and claude> reviewer shutdown unconfirmed` with `<state.md>` (completion recovery pending).
+- `blocked: <codex|claude|codex and claude> reviewer shutdown unconfirmed` with `<state.md>` (completion recovery pending);
+- the files-form caller’s [ownership-check block](../../review-fix-loop/references/document-review.md#ownership-check) with `<state.md>` when its comparison is unavailable. Keep the phase and budget; on `--resume` repeat that comparison before advancing.
 
 A caller (`review-fix-loop` with the `dual` assignment) supplies the absolute checkout, branch, fixed base, reviewed commit, review kind with target form and target, requirements and checks, both reviewers' settings, its round directory as `<dual dir>`, its resolved checks with run/acceptance evidence and pending coverage, and the ledger of step 4. Direct use resolves them in step 1.
 
@@ -25,7 +26,7 @@ Direct use takes target, preflight and requirements from [Direct use](direct-use
 
 Resolve the checks by the [suite contract](checkout-state.md#resolve-checks-and-bind-suite-evidence), accepting the caller's resolved set. The commands, their results and the remaining obligations reach the reviewers as data in the context files and cross-check prompts.
 
-For a document review, the dual controller applies the caller’s [ownership check](../../review-fix-loop/references/document-review.md#ownership-check) in the live docs checkout at each suite, review or cross-check phase boundary, before retrying, advancing or returning. Record it once for all attempts sharing that boundary and return a breach or unresolved difference as `checkout changed: <state.md>` to the caller. For missing evidence use the existing [phase recovery](checkout-state.md#phase-recovery-and-resume) for that boundary.
+For a document review, the dual controller applies the caller’s [ownership check](../../review-fix-loop/references/document-review.md#ownership-check) in the live docs checkout at each suite, review or cross-check phase boundary, before retrying, advancing or returning. Record it once for all attempts sharing that boundary and return a breach or unresolved difference as `checkout changed: <state.md>` to the caller. An unavailable ownership comparison takes the caller’s block above.
 
 ## 2. Complete suite
 

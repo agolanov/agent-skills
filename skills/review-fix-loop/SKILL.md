@@ -64,7 +64,7 @@ Obtain each attempt from independent-review (`--auto` under `--auto`), passing t
 | Final pass | complete task; accumulated outside-round candidates in `Candidates` | security |
 | Disposition round | complete task, on the same HEAD | decisions only |
 
-Scoped rounds run only after the final pass (step 5). A requirement that names the reviewer as the one who runs a check adds the reviewer-run line; that check does not hold back the launch, stays `pending` until the attempt's runtime records show it ran, and the loop cannot close before. Each finding's class (in scope, outside-round or outside-task) comes from the attempt's `findings.md`.
+Scoped rounds run only after the final pass (step 5). For a check assigned to the reviewer, follow the [reviewer-run line and coverage rules](../independent-review/SKILL.md#review-wrapper); that check does not hold back the launch, stays `pending` until the attempt's runtime records show it ran, and the loop cannot close before. Each finding's class (in scope, outside-round or outside-task) comes from the attempt's `findings.md`.
 
 **Outside-round candidates** of a scoped round are adjudicated at once by evidence, without widening the review: accepted task defects and minor task findings go through a fix commit within the remaining limit; others get a recorded disposition. A record resumed with the final pass pending carries every such candidate to the final pass's `Candidates` unfixed. Pre-existing outside-task problems never block.
 
@@ -102,7 +102,7 @@ Fix the round's accepted and minor findings in one commit and apply step 2.3's a
 | The final pass has run, and the commit fixes an accepted defect or the loop owner rejected a finding of the round | A scoped round on `<fix commit>^..<fix commit>` |
 | The final pass has run, every fix is of a minor finding, the loop owner rejected none of the round's findings, and no reviewer-run check is pending | No review: go to completion (`no review: minor-only`) |
 
-A commit mixing a defect fix with minor fixes takes the second row. A rejection beside minor fixes takes it too, so the reviewer can re-raise it; a finding closed as rejected by cross-check is no loop-owner rejection. A minor-only commit with a reviewer-run check pending (never run, or its inputs changed) takes the second row with the reviewer-run line. A resumed record with an unstarted scoped round decides it again by this table.
+A commit mixing a defect fix with minor fixes takes the second row. A rejection beside minor fixes takes it too, so the reviewer can re-raise it; a finding closed as rejected by cross-check is no loop-owner rejection. A minor-only commit with a reviewer-run check pending (never run, or its inputs changed) takes the second row under the same reviewer-run rules. A resumed record with an unstarted scoped round decides it again by this table.
 
 **Finishing.** A valid round-1 `CLEAN` with no minor finding to fix may finish at once when complete required verification applies to that commit. A round with no fix commit runs the **one final complete pass** if it has not run. Final-pass findings return through fix commits and scoped rounds; there is never a second complete pass or a budget reset. With no fix commit after the final pass, at most one disposition round per disposition set on the same HEAD: `CLEAN` confirms, an evidence-free repeat becomes disputed.
 
