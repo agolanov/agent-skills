@@ -25,7 +25,7 @@ Direct use takes target, preflight and requirements from [Direct use](direct-use
 
 Resolve the checks by the [suite contract](checkout-state.md#resolve-checks-and-bind-suite-evidence), accepting the caller's resolved set. The commands, their results and the remaining obligations reach the reviewers as data in the context files and cross-check prompts.
 
-For a document review, the dual controller applies the caller’s [ownership check](../../review-fix-loop/references/document-review.md#ownership-check) in the live docs checkout at each suite, review or cross-check phase boundary, before retrying, advancing or returning. Record it once for all attempts sharing that boundary and stop and return the ownership check’s result to the caller on any breach, unresolved write or unavailable evidence.
+For a document review, the dual controller applies the caller’s [ownership check](../../review-fix-loop/references/document-review.md#ownership-check) in the live docs checkout at each suite, review or cross-check phase boundary, before retrying, advancing or returning. Record it once for all attempts sharing that boundary and stop on a breach, unresolved write or unavailable comparison. Record the reason and return `checkout changed: <state.md>` for a difference or `blocked: <reason>; <state.md>` for missing evidence.
 
 ## 2. Complete suite
 
