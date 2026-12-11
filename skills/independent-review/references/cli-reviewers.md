@@ -1,15 +1,12 @@
 # CLI Reviewers
 
-A background attempt is one fresh CLI process of the assigned system, started by the skill's helper: [`scripts/reviewer-process`](../scripts/reviewer-process) on POSIX, `Invoke-ReviewerLaunch` in [`scripts/reviewer-process.ps1`](../scripts/reviewer-process.ps1) on native PowerShell. The helper builds the lean argument vector, runs the reviewer in the checkout with the attempt's prompt on stdin, and records everything in the attempt directory. Wait for it with the host's background execution; the controlling session stays active until the caller's review finishes or blocks.
+A background attempt is one fresh CLI process of the assigned system, started by the skill's helper: [`scripts/reviewer-process`](../scripts/reviewer-process) on POSIX, `Invoke-ReviewerLaunch` in [`scripts/reviewer-process.ps1`](../scripts/reviewer-process.ps1) on native PowerShell. The helper builds the argument vector, runs the reviewer in the checkout with the attempt's prompt on stdin, and records everything in the attempt directory. Wait for it with the host's background execution; the controlling session stays active until the caller's review finishes or blocks.
 
 The reviewer keeps the user's settings, permission mode, deny rules and hooks. Claude Code uses normal MCP discovery in the reviewed checkout. The trusted-checkout requirement covers MCP server configuration and the code it starts. Claude can start project servers without an approval prompt in print mode. Tool calls requiring an unanswered permission prompt are denied. The [checkout-state gate](checkout-state.md) covers Git-visible writes in the monitored checkout. The switches below apply to this launch only.
 
-| System | Lean launch | Kept on |
-| --- | --- | --- |
-| Claude | `--print --output-format stream-json --verbose --no-chrome --session-id <uuid> --settings <json>`; the JSON carries `"language": "English"` and switches off every enabled plugin without hooks | plugins with hooks (`hooks/hooks.json` in the install path or `hooks` in `.claude-plugin/plugin.json`), plugins whose install path cannot be read, and every plugin when `plugin list --json` cannot be read |
-| Codex | `--disable plugins --disable memories -c skills.include_instructions=false` before `review`; `-c model="M" -c review_model="M"` and `-c model_reasoning_effort="E"` after it | a feature the review's requirements name as one the reviewer must use: pass `--keep-feature plugins|memories|skills` and say so in `Assignment:` |
+Both reviewers inherit the CLI's project and user configuration for plugins, skills, hooks, MCP servers, memory and browser access. This applies to background, window and nested reviewer processes.
 
-Add Codex per-server MCP overrides only for a named need. A `cli-default` field omits its flags ([opt-out](launch-settings.md#cli-defaults-opt-out)); `review_model` goes with the model only. Already authorized sandbox or approval options go through `--permission-arg WORD` (repeatable, literal); only explicit unrestricted-execution authority permits `--dangerously-bypass-approvals-and-sandbox` (Codex) or `--permission-mode bypassPermissions` (Claude). An option review mode cannot apply is a blocker.
+A `cli-default` field omits its flags ([opt-out](launch-settings.md#cli-defaults-opt-out)); `review_model` goes with the model only. Already authorized sandbox or approval options go through `--permission-arg WORD` (repeatable, literal); only explicit unrestricted-execution authority permits `--dangerously-bypass-approvals-and-sandbox` (Codex) or `--permission-mode bypassPermissions` (Claude). An option review mode cannot apply is a blocker.
 
 ## Codex reviewer
 
@@ -30,7 +27,7 @@ Bind the assignment's [command](../SKILL.md#assignment) (else `codex` or `claude
 ```bash
 "$reviewer_process" codex --command "$review_command" --checkout "$task_checkout" \
   --prompt "$round_prompt" --dir "$round_dir" --model "$review_model" --effort "$review_effort" \
-  --native "$native_attempt"   # [--keep-feature F]... [--permission-arg WORD]...
+  --native "$native_attempt"   # [--permission-arg WORD]...
 ```
 
 The same call with `claude` launches a Claude reviewer. The helper exits 2 on a usage or setup error before launch (no attempt ran) and 0 once the producer ran, whatever its exit.
@@ -43,14 +40,14 @@ Dot-source the installed `reviewer-process.ps1` by its absolute path and call:
 . $reviewer_io
 $result = Invoke-ReviewerLaunch -System codex -Command $codex -Checkout $task_checkout -Prompt $round_prompt `
   -Directory $round_dir -Model $review_model -Effort $review_effort -Native $native_attempt
-# optional: -KeepFeature plugins,memories,skills  -PermissionArg <words>
+# optional: -PermissionArg <words>
 ```
 
 It returns `ProducerExit`, `IOFailure`, `ExtractionExit` and `SessionId`, and writes the same files. It accepts an executable or an installed PowerShell script; for an npm shim it runs the single JavaScript target with the installed node, and an ambiguous target is unavailable launch coverage.
 
 ## Result handling
 
-The attempt directory holds `argv.txt` (the command and its words), `session-id`, `producer.exit`, `events.jsonl` (Claude) or `stdout.log` (Codex), `stderr.log`, `answer.md`, `extraction.exit` and `extraction-error.txt` (Claude) and `plugins.txt` (Claude: `off <id>`, `on <id> <reason>`, or `unavailable: <reason>`). Keep producer, extraction and I/O failures separate: extraction never rescues a nonzero producer exit or an error result.
+The attempt directory holds `argv.txt` (the command and its words), `session-id`, `producer.exit`, `events.jsonl` (Claude) or `stdout.log` (Codex), `stderr.log`, `answer.md` and, for Claude, `extraction.exit` and `extraction-error.txt`. Keep producer, extraction and I/O failures separate: extraction never rescues a nonzero producer exit or an error result.
 
 Read these with **Validate**; the caller owns the retry budget.
 

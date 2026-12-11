@@ -104,9 +104,9 @@ function Export-ClaudeReviewAnswer {
     }
 }
 
-# The lean background reviewer launch, the PowerShell form of scripts/reviewer-process.
+# The background reviewer launch, the PowerShell form of scripts/reviewer-process.
 # Writes the same files into -Directory: argv.txt, session-id, producer.exit, events.jsonl or
-# stdout.log, stderr.log, answer.md (atomic), extraction.exit (Claude), plugins.txt (Claude),
+# stdout.log, stderr.log, answer.md (atomic), extraction.exit (Claude),
 # copy.exit on a failed Codex answer publication.
 function Invoke-ReviewerLaunch {
     param(
@@ -118,6 +118,7 @@ function Invoke-ReviewerLaunch {
         [Parameter(Mandatory)][string]$Model,
         [Parameter(Mandatory)][string]$Effort,
         [Parameter(Mandatory)][ValidateSet('yes', 'no')][string]$Native,
+        # Compatibility with existing launch briefs.
         [ValidateSet('plugins', 'memories', 'skills')][string[]]$KeepFeature = @(),
         [string[]]$PermissionArg = @()
     )
@@ -128,48 +129,15 @@ function Invoke-ReviewerLaunch {
     $sessionId = $null
     if ($System -ceq 'claude') {
         $sessionId = [Guid]::NewGuid().ToString()
-        $settings = [ordered]@{ language = 'English' }
-        $off = [ordered]@{}
-        $lines = New-Object Collections.Generic.List[string]
-        try {
-            Push-Location -LiteralPath $Checkout
-            try { $listed = & $Command plugin list --json 2>$null; $listExit = $LASTEXITCODE } finally { Pop-Location }
-            if ($listExit -ne 0) { throw ($Command + ' plugin list --json failed') }
-            # Decide by ID: an ID stays on when any of its installs has hooks or cannot be read.
-            $keep = [ordered]@{}
-            foreach ($plugin in @(ConvertFrom-Json -InputObject ($listed -join "`n"))) {
-                if ($plugin.enabled -ne $true) { continue }
-                $id = [string]$plugin.id
-                if (-not $keep.Contains($id)) { $keep[$id] = $null }
-                $path = [string]$plugin.installPath
-                $manifest = if ($path) { Join-Path $path '.claude-plugin/plugin.json' } else { $null }
-                if (-not $path -or -not [IO.Directory]::Exists($path)) { $keep[$id] = 'unknown: no readable install path' }
-                elseif ([IO.File]::Exists((Join-Path $path 'hooks/hooks.json')) -or
-                        ([IO.File]::Exists($manifest) -and (ConvertFrom-Json ([IO.File]::ReadAllText($manifest))).psobject.Properties.Name -contains 'hooks')) {
-                    if ($keep[$id] -notlike 'unknown*') { $keep[$id] = 'hooks' }
-                }
-            }
-            foreach ($id in @($keep.Keys)) {
-                if ($keep[$id]) { $lines.Add('on ' + $id + ' ' + $keep[$id]) } else { $lines.Add('off ' + $id); $off[$id] = $false }
-            }
-            if ($off.Count) { $settings['enabledPlugins'] = $off }
-        } catch {
-            $lines.Clear(); $lines.Add('unavailable: ' + $_.Exception.Message)
-        }
-        [IO.File]::WriteAllLines((Join-Path $Directory 'plugins.txt'), $lines)
         foreach ($word in @('--print', '--output-format', 'stream-json', '--verbose')) { $vector.Add($word) }
         foreach ($word in $PermissionArg) { $vector.Add($word) }
-        foreach ($word in @('--no-chrome',
-                '--session-id', $sessionId, '--settings', (ConvertTo-Json -InputObject $settings -Compress -Depth 4))) { $vector.Add($word) }
+        foreach ($word in @('--session-id', $sessionId, '--settings', '{"language":"English"}')) { $vector.Add($word) }
         if ($Model -cne 'cli-default') { $vector.Add('--model'); $vector.Add($Model) }
         if ($Effort -cne 'cli-default') { $vector.Add('--effort'); $vector.Add($Effort) }
         [IO.File]::WriteAllText((Join-Path $Directory 'session-id'), $sessionId + "`n")
         $outputName = 'events.jsonl'
     } else {
         foreach ($word in $PermissionArg) { $vector.Add($word) }
-        if ($KeepFeature -notcontains 'plugins') { $vector.Add('--disable'); $vector.Add('plugins') }
-        if ($KeepFeature -notcontains 'memories') { $vector.Add('--disable'); $vector.Add('memories') }
-        if ($KeepFeature -notcontains 'skills') { $vector.Add('-c'); $vector.Add('skills.include_instructions=false') }
         $vector.Add('review')
         if ($Model -cne 'cli-default') { $vector.Add('-c'); $vector.Add('model="' + $Model + '"'); $vector.Add('-c'); $vector.Add('review_model="' + $Model + '"') }
         if ($Effort -cne 'cli-default') { $vector.Add('-c'); $vector.Add('model_reasoning_effort="' + $Effort + '"') }

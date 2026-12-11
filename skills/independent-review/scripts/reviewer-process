@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Run one background reviewer attempt with the lean launch and record it.
+# Run one background reviewer attempt and record it.
 #
 # usage: reviewer-process <claude|codex> --command PATH --checkout DIR --prompt FILE --dir ROUND_DIR
-#          --model M|cli-default --effort E|cli-default --native yes|no [--keep-feature plugins|memories|skills]...
+#          --model M|cli-default --effort E|cli-default --native yes|no
 #          [--permission-arg WORD]...
 #
 # --permission-arg passes one already authorized permission word literally (Claude: after
@@ -17,7 +17,6 @@
 #                  answer.md.tmp and a rename, so a partial answer never exists.
 #   extraction.exit, extraction-error.txt (Claude: extraction or publication failure)
 #   copy.exit, copy-error.txt (Codex native: a failed publication; absent on success)
-#   plugins.txt    Claude: "off <id>" or "on <id> <reason>" per enabled plugin, or "unavailable: <reason>"
 # Exit 0 once the reviewer ran, whatever its exit; 2 on a usage or setup error before launch.
 set -u
 
@@ -25,7 +24,6 @@ die() { printf 'reviewer-process: %s\n' "$*" >&2; exit 2; }
 system=${1:-}; shift || true
 [[ $system == claude || $system == codex ]] || die 'first argument must be claude or codex'
 command='' checkout='' prompt='' dir='' model='' effort='' native=''
-keep_plugins='' keep_memories='' keep_skills=''
 permission_args=()
 while (($#)); do
   [[ $# -ge 2 && -n $2 ]] || die "$1: a value is required"
@@ -38,11 +36,9 @@ while (($#)); do
     --effort) effort=$2 ;;
     --native) native=$2 ;;
     --permission-arg) permission_args+=("$2") ;;
-    --keep-feature)
+    --keep-feature) # Compatibility with existing launch briefs.
       case $2 in
-        plugins) keep_plugins=1 ;;
-        memories) keep_memories=1 ;;
-        skills) keep_skills=1 ;;
+        plugins|memories|skills) : ;;
         *) die '--keep-feature must be plugins, memories or skills' ;;
       esac ;;
     *) die "unknown option $1" ;;
@@ -70,78 +66,16 @@ new_uuid() {
   fi
 }
 
-# Enabled plugins without hooks, as "id" lines; writes plugins.txt. A plugin with
-# hooks/hooks.json or "hooks" in .claude-plugin/plugin.json stays on, and so does
-# one whose install path cannot be read (its hooks cannot be ruled out).
-plugins_off() {
-  local list rows id path
-  if [[ -z $json_tool ]]; then
-    printf 'unavailable: no installed JSON parser (jq or node)\n' > "$dir/plugins.txt"; return
-  fi
-  if ! list=$(cd "$checkout" && "$command" plugin list --json 2> "$dir/plugins-error.txt"); then
-    printf 'unavailable: %s plugin list --json failed\n' "$command" > "$dir/plugins.txt"; return
-  fi
-  if [[ $json_tool == jq ]]; then
-    rows=$(jq -r '.[] | select(.enabled == true) | [.id, (.installPath // "")] | @tsv' <<< "$list" 2>/dev/null) ||
-      { printf 'unavailable: plugin list is not valid JSON\n' > "$dir/plugins.txt"; return; }
-  else
-    rows=$(node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{for(const p of JSON.parse(s))if(p.enabled===true)console.log(p.id+"\t"+(p.installPath||""))})' <<< "$list" 2>/dev/null) ||
-      { printf 'unavailable: plugin list is not valid JSON\n' > "$dir/plugins.txt"; return; }
-  fi
-  # Decide by ID: an ID stays on when any of its installs has hooks or cannot be read.
-  # (No associative arrays: bash 3.2 on macOS lacks them.)
-  local kept='' order='' reason
-  while IFS=$'\t' read -r id path; do
-    [[ -n $id ]] || continue
-    case $'\n'$order in *$'\n'"$id"$'\n'*) ;; *) order+=$id$'\n' ;; esac
-    if [[ -z $path || ! -d $path ]]; then
-      kept+=$id$'\t'$'unknown: no readable install path\n'
-    elif [[ -f $path/hooks/hooks.json ]] || manifest_hooks "$path/.claude-plugin/plugin.json"; then
-      kept+=$id$'\thooks\n'
-    fi
-  done <<< "$rows"
-  : > "$dir/plugins.txt"
-  while IFS= read -r id; do
-    [[ -n $id ]] || continue
-    reason=$(awk -F'\t' -v id="$id" '$1 == id { print $2; exit }' <<< "$kept")
-    if [[ -n $reason ]]; then
-      printf 'on %s %s\n' "$id" "$reason" >> "$dir/plugins.txt"
-    else
-      printf 'off %s\n' "$id" >> "$dir/plugins.txt"
-      printf '%s\n' "$id"
-    fi
-  done <<< "$order"
-}
-manifest_hooks() {
-  [[ -f $1 ]] || return 1
-  if [[ $json_tool == jq ]]; then jq -e 'has("hooks")' "$1" >/dev/null 2>&1
-  else node -e 'process.exit(Object.prototype.hasOwnProperty.call(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")),"hooks")?0:1)' "$1" 2>/dev/null
-  fi
-}
-claude_settings() { # ids to switch off on stdin -> settings JSON
-  if [[ $json_tool == jq ]]; then
-    jq -Rnc '[inputs | select(length > 0)] as $off | {language: "English"} + (if ($off | length) > 0 then {enabledPlugins: ($off | map({key: ., value: false}) | from_entries)} else {} end)'
-  elif [[ $json_tool == node ]]; then
-    node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const off=s.split("\n").filter(Boolean);const o={language:"English"};if(off.length){o.enabledPlugins={};for(const id of off)o.enabledPlugins[id]=false}process.stdout.write(JSON.stringify(o))})'
-  else
-    printf '{"language":"English"}'
-  fi
-}
-
 args=()
 if [[ $system == claude ]]; then
   session_id=$(new_uuid) || die 'no UUID source (uuidgen or /proc/sys/kernel/random/uuid)'
-  settings=$(plugins_off | claude_settings)
-  args=(--print --output-format stream-json --verbose ${permission_args[@]+"${permission_args[@]}"} --no-chrome --session-id "$session_id" --settings "$settings")
+  args=(--print --output-format stream-json --verbose ${permission_args[@]+"${permission_args[@]}"} --session-id "$session_id" --settings '{"language":"English"}')
   [[ $model == cli-default ]] || args+=(--model "$model")
   [[ $effort == cli-default ]] || args+=(--effort "$effort")
   printf '%s\n' "$session_id" > "$dir/session-id"
   out=$dir/events.jsonl
 else
   args=(${permission_args[@]+"${permission_args[@]}"})
-  [[ -n $keep_plugins ]] || args+=(--disable plugins)
-  [[ -n $keep_memories ]] || args+=(--disable memories)
-  [[ -n $keep_skills ]] || args+=(-c skills.include_instructions=false)
   args+=(review)
   [[ $model == cli-default ]] || args+=(-c "model=\"$model\"" -c "review_model=\"$model\"")
   [[ $effort == cli-default ]] || args+=(-c "model_reasoning_effort=\"$effort\"")
