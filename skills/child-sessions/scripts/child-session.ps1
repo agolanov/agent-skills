@@ -364,8 +364,11 @@ function Invoke-ChildSessionLauncher {
         $null=Get-ChildSessionRuntime
         $r=Read-ChildSessionRecord $request.name
         if ($r.launch_id -cne $request.launch_id -or $r.checkout -cne $request.cwd -or $r.phase -ne 'starting') { throw 'Launcher identity mismatch.' }
+        # A Herdr pane owns its color preference, including an absent NO_COLOR.
+        $paneNoColor=$env:NO_COLOR
         foreach ($entry in [Environment]::GetEnvironmentVariables().GetEnumerator()) { Remove-Item -LiteralPath ('Env:'+$entry.Key) -ErrorAction SilentlyContinue }
         foreach ($entry in $request.environment.psobject.Properties) { [Environment]::SetEnvironmentVariable($entry.Name,[string]$entry.Value,'Process') }
+        if ($r.backend -eq 'herdr') { $env:NO_COLOR=$paneNoColor }
         foreach ($entry in [Environment]::GetEnvironmentVariables().GetEnumerator()) {
             if (Test-ChildSessionParentMetadata $entry.Key) { Remove-Item -LiteralPath ('Env:'+$entry.Key) -ErrorAction SilentlyContinue }
         }

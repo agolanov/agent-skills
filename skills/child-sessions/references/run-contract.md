@@ -100,6 +100,8 @@ For a marker-based wait, use [Completion-marker fallback](background.md#completi
 
 Window and background helpers remove only their fourteen named parent-session metadata variables from the child launch environment. Matching is case-sensitive on POSIX and case-insensitive on Windows. Preserve the caller's environment, other variables including `CLAUDE_CONFIG_DIR` and `CODEX_HOME`, and the literal launch arguments. Do not print credentials.
 
+In Herdr, use the destination pane's `NO_COLOR` setting. Leave it unset when the pane has no setting.
+
 ## Questions and continuation
 
 - A `subagent` or `background` child asks nobody directly: a question ends its turn with `STATUS: blocked`, its Questions holding the question, the options and its recommendation. In a `window` an interactive skill (brainstorming) may still ask the user in the window, except under `--auto`; any other question takes the same status.

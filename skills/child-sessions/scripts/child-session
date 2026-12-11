@@ -583,11 +583,11 @@ cmd_open() {
   printf 'starting\n' > "$state"
   {
     printf '#!/usr/bin/env bash\n'
-    # A terminal server must receive the complete caller environment, not its stale copy.
+    # Forward caller settings, preserving Herdr's pane identity and color preference.
     for variable in $(compgen -e); do
       [[ $variable == TMUX || $variable == TMUX_PANE ]] && continue
       if [[ $BACKEND == herdr ]]; then
-        case $variable in HERDR_ENV|HERDR_WORKSPACE_ID|HERDR_PANE_ID|HERDR_TAB_ID) continue ;; esac
+        case $variable in HERDR_ENV|HERDR_WORKSPACE_ID|HERDR_PANE_ID|HERDR_TAB_ID|NO_COLOR) continue ;; esac
       fi
       printf 'export %s=%q\n' "$variable" "${!variable}"
     done
