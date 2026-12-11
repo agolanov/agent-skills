@@ -57,7 +57,7 @@ Compare every monitored tree to its saved before. For a pending legacy phase use
 - **Failed before:** nothing launched, no attempt spent; obtain the baseline first.
 - **Failed after:** record every other condition; without a proven difference the result is `invalid: state verification unavailable: <error>`, spending the review's budget (a suite failure blocks before reviewers and spends none).
 - **Retry, rerun, reuse or new baseline:** unchanged evidence continues; a difference returns `checkout changed` for the original phase's adjudication; persistent unavailability blocks. An unchanged continuation keeps the invalid outcome, charged once; no resume double-charges or resets a budget.
-- **Same-target resume** (`scratch` or `invalidating`): needs unchanged evidence against the pre-interruption baseline before the answer is applied.
+- **Same-target resume:** `scratch` and `invalidating` require unchanged evidence against the pre-interruption baseline. For a confirmed external edit in a dual review, use [State and resume](dual.md#state-and-resume).
 - **New-HEAD reconciliation:** needs an explicit reconciled baseline, a new target and no unexplained residual change; old review answers do not apply, and suite applicability is refreshed.
 
 A difference left after any applicable ownership check keeps `checkout changed` precedence even beside errors. Preserve outputs, unexpected content and diffs externally with their source; a read failure alone is no write claim. Never reset unexpected writes or fold them into commits.
