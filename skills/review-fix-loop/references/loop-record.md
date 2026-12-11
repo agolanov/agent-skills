@@ -36,7 +36,7 @@ Next D: <dual: next free D<n>, starting at 1>
 ## Round 1
 Effective reviewer settings: <per system: exact model/effort; dual loop's scoped round: the one reviewer, <system> <model>/<effort>; settings evidence; retained on retry>
 Target: <review kind: round 1 | final pass | scoped round | disposition round; range <base>..<head> | files <paths> at <head>; added wrapper line: security | none | decisions only>
-Reviewed commit: <HEAD>
+Reviewed commit: <full target SHA>
 Context file: <absolute path of the attempt's context.md>
 Findings file: <absolute path of the attempt's findings.md>
 Last derived verdict: <none or the previous round's derived verdict>
@@ -50,7 +50,7 @@ Findings/decisions:
 Fix commit: <single hash and finding IDs, or none>; next: <final pass | scoped round | no review: minor-only | disposition round>
 Checks: <fresh commands/cwd/exits/tested states/checkout and affected coverage; immutable run paths; Git outputs/comparison; dependency/profile/environment facts and gaps>
 Acceptance: <current committed target; original-run/acceptance links; intervening differences and disposition; unchanged coverage and fresh checks; pending broader coverage and phase/producer obligations>
-State: <before/after Git output/exit/diagnostic paths; comparison result/exits/errors; retained recovery baseline; document review: snapshot path and each ownership check's command and exit>; ignored files and untracked-file contents not covered; Git flags/normalization may hide bytes; nested repositories/submodules not recursively covered; transient restored writes not detected
+State: <before/after Git output/exit/diagnostic paths; comparison result/exits/errors; retained recovery baseline; document review: launch checkout, reviewed commit, pinned input paths and each ownership check's command and exit>; ignored files and untracked-file contents not covered; Git flags/normalization may hide bytes; nested repositories/submodules not recursively covered; transient restored writes not detected
 Verification: complete | incomplete: <checks/coverage gaps>
 Pending-round retry count: <retained across reconciliation; dual: spent attempts per reviewer per call in the round's state.md>
 
@@ -81,4 +81,4 @@ Resolve both assignments by [dual settings](../../independent-review/references/
 - **Result.** A `report.md` completes the round. Keep its derived verdict and both reviewers' verdicts. Adjudicate confirmed findings, including unrated ones. Carry round 1 report candidates to the final pass; carry final or disposition candidates as prior findings to the first scoped round, or report them to the user. Do not fix a dual report candidate on the loop owner’s evidence alone.
 - **Cross-check decisions.** Keep each rejected finding closed with its raiser, source ID, original claim and verifier evidence. Record a repeat without new evidence as `repeat, unchanged`; append new evidence to a renewed rejection. A confirmation returns to ordinary adjudication.
 - **Scoped round.** Use one reviewer opposite the loop owner, with that reviewer's recorded command, place and settings. Apply ordinary single-attempt, candidate and retry rules. Assign new in-scope findings from `Next D`, recording `raised by <system> <source ID>; no cross-check`. If an older record already has a started scoped dual review (`state.md` exists), finish it as dual.
-- **Interrupted round.** A system-qualified block keeps its reason. On `checkout changed: <state.md>`, apply step 4's ownership rule; an unattributable parallel write is invalidating unless demonstrably unrelated scratch. Continue by [State and resume](../../independent-review/references/dual.md#state-and-resume) with the recorded state and write decision.
+- **Interrupted round.** Keep the recorded reason. On `checkout changed`, apply step 4. For files-form tasks the [ownership decision](document-review.md#ownership-check) replaces the moved-HEAD rule. An approved restart begins a full files pass. Stop and terminal review outcomes end the run. Resume only a pending phase under [State and resume](../../independent-review/references/dual.md#state-and-resume). For range-form tasks an unattributable parallel write is invalidating unless demonstrably unrelated scratch.

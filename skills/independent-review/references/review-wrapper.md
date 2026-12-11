@@ -9,16 +9,16 @@ Below, **the session** is whoever runs `independent-review` for the attempt: the
 Exact text, with the range form of the target:
 
 ```text
-Review the changes <base>..<head> in this checkout (git diff <base>..<head>).
+Review the changes <base>..<head> (git diff <base>..<head>). Read supporting code at the corresponding commit.
 Read the context file <absolute path> first: it holds what is under review, the requirements this change must satisfy, the prior findings with their decisions, and the check commands.
-Report each finding with its path:line and name the requirement it violates. When a finding repeats a prior finding, start its text with that finding's ID.
+Report each finding with its original repository path:line and name the requirement it violates. When a finding repeats a prior finding, start its text with that finding's ID.
 Do not change the checkout. Write the report in English.
 ```
 
 With the files form the first line is instead:
 
 ```text
-Review these files in full, as they are at <head> in this checkout: <repository-relative paths, separated by spaces>
+Review these files in full at <head>: <repository-relative paths>. Use the committed inputs identified in the context file.
 ```
 
 `<absolute path>` is the attempt's `context.md` ([The context file](#the-context-file)). Every SHA is a full SHA.
@@ -30,7 +30,9 @@ The caller supplies one of two forms; direct use always has the range form.
 - **Range**, for a task that is the changes of a commit range. A complete task (round 1, final pass, disposition round, direct use) is `<fixed base>..<reviewed commit>`; a scoped round is `<fix commit>^..<fix commit>`.
 - **Files**, for a task that is named whole files whose history is no single task range: the documents `refining-task-docs` reviews, already committed between other tasks' commits when the loop starts. The complete passes (round 1, final pass, disposition round) name the files as they are at the reviewed commit, by repository-relative path; a scoped round is still the range of its fix commit.
 
-The reviewed commit is the HEAD of the tree the attempt runs in: the task checkout, the direct-use clone, or the snapshot of a files-form task. For a document review the context file names the run documents in that snapshot and the project checkout as related code.
+For a range with differing live files, identify both endpoints in `context.md` and direct the reviewer to read supporting code at the corresponding commit. Require runtime evidence for those reads. Read named in-repository requirements for that range at the target commit unless the caller specifies another version. For document tasks, including scoped fixes, resolve each target and context path through its tracked links to a blob at the reviewed commit. Block on a missing, cyclic or out-of-tree input. Project rules governing the original paths and related project code always come from the live project checkout.
+
+Name the original paths and commits in `context.md`. A tool that needs paths gets separate ordinary files with the committed bytes in the attempt directory. Map these files to the original paths and lines. Verify from the native records that it read the pinned inputs, including required context. A live file read counts only with evidence its bytes matched.
 
 ### Added lines
 
@@ -40,8 +42,8 @@ These lines follow the four lines above, in this order, each only when its row a
 | --- | --- |
 | Round 1, final pass, direct use | `This pass also covers security: report vulnerabilities this change introduces.` |
 | Disposition round | `This round re-examines decisions only: report again only the rejected prior findings you still hold, each with its ID and your evidence.` |
-| Dual review, review phase | `Another reviewer works in this checkout at the same time: run no complete test suite, and report a check that fails in a way a concurrent run could explain as such, not as a defect.` |
-| A resolved requirement makes the reviewer run a check itself ([What the session owns](../SKILL.md#review-wrapper)) | `Run these required checks yourself in this checkout and report each command with its exit code: <commands with cwd>` |
+| Dual review, concurrent review calls only | `Another reviewer works in this checkout at the same time: run no complete test suite, and report a check that fails in a way a concurrent run could explain as such, not as a defect.` |
+| The session has runnable reviewer-assigned checks under [Review wrapper](../SKILL.md#review-wrapper) | `Run these required checks yourself in this checkout and report each command with its exit code: <commands with cwd>` |
 
 Nothing else goes into the wrapper: no `Auto:` line (a non-interactive reviewer asks nobody; a window's driver brief carries it), no rule on output-style skills, no tool guidance. A wrapper line states what is under review, where the data is, or what the report must carry for the session's bookkeeping; a line that tells the reviewer how to review is a defect of the wrapper. English is asked for so that the ledger and the dual review's matching read one language.
 
@@ -54,7 +56,7 @@ Nothing else goes into the wrapper: no `Auto:` line (a non-interactive reviewer 
   /code-review <level> --max-findings all <target> <wrapper lines 2 to the end, joined by single spaces>
   ```
 
-  `<target>` is `<base>..<head>` for a range, or the repository-relative paths, separated by spaces, for files. A bare commit SHA is never the target: the command reads it as "review this commit". `--max-findings all` is always explicit.
+  `<target>` is `<base>..<head>` for a range, or the quoted paths to the mapped committed target files for files. The context file maps those paths to their original locations and supplies the committed context inputs. A bare commit SHA is never the target: the command reads it as "review this commit". `--max-findings all` is always explicit.
 - **Window:** the driver brief carries the same arguments ([window guide](window-reviewers.md#prepare)).
 
 **Claude level.** The `/code-review` level is the review's effort, so it equals the resolved reviewer effort: `medium`, `high` or `xhigh`. Effort `low` for a Claude reviewer is refused before launch as an unsupported pair, naming `medium`: at `low` the command reads the diff only. Level `max` is used only when the user set the reviewer effort to `max` explicitly, never by policy; `ultra` never. Under the effort opt-out (`cli-default`) the level is omitted and the command uses the level it remembers; the observed effort is recorded, and an observed `low` makes the attempt `invalid: /code-review ran at low`. The level, or `none (cli-default)`, is recorded in the attempt's `Assignment:` line.
@@ -63,8 +65,8 @@ Nothing else goes into the wrapper: no `Auto:` line (a non-interactive reviewer 
 
 Before the before-evidence of **Launch**, the session checks that the target holds something:
 
-- range: `git -C <tree> diff --quiet <base> <head>` exits 1 (exit 0 is an empty range; any other exit is unavailable evidence and launches nothing);
-- files: `git -C <tree> cat-file -e <head>:<path>` exits 0 for each path.
+- range: `git -C <launch checkout> diff --quiet <base> <head>` exits 1 (exit 0 is an empty range; any other exit is unavailable evidence and launches nothing);
+- files: `git -C <launch checkout> cat-file -e <head>:<path>` exits 0 for each path.
 
 An empty target launches nothing and spends no attempt. Direct use asks for the target as **Direct use** says; `review-fix-loop` reports `blocked: empty review target`.
 
@@ -79,7 +81,7 @@ An empty target launches nothing and spends no attempt. Direct use asks for the 
 <one line on the task; the review kind: complete task | fix commit <sha> of round <n> | decisions only; task-owned paths and exclusions; for a document review, `Related code: <absolute project checkout>`>
 
 ## Requirements
-<requirement documents as paths with the exact relevant sections, or the task text verbatim; applicable project rule files; in direct use, the stated only sources>
+<requirement documents as paths with the exact relevant sections, or the task text verbatim; the commit or live source of each required read, including live project rules governing the original paths; in direct use, the stated only sources>
 
 ## Prior findings
 <one line per ledger finding: ID; severity; path:line; scenario and violated requirement; evidence; decision with its basis; fix commit>
@@ -92,7 +94,7 @@ An empty target launches nothing and spends no attempt. Direct use asks for the 
 <resolved complete-suite and targeted commands with cwd; for each, the last result and the commit it ran on; `no complete suite defined`; merge-candidate checks as `pending: merge candidate`> | None.
 
 ## Limits
-<clone limits in direct use; unavailable coverage> | None.
+<unavailable coverage, including checks whose inputs differ from the target> | None.
 ```
 
 The session selects requirement files and sections by [Review coverage](../SKILL.md#review-coverage). Run and acceptance record paths are not passed: the reviewer gets the commands and their results as data, and may run targeted checks itself. In a dual review both reviewers get context files with the same content.
@@ -121,7 +123,7 @@ Answer: <absolute answer path>; engine: native: codex review | native: /code-rev
   | Claude `pre_existing` | no severity: an outside-task candidate |
   | anything else | recorded as given, `unrated` |
 
-- **Location** as given, made relative to the repository.
+- **Location** as given, mapped to the original repository path and line using the committed input mapping.
 - **Text** verbatim.
 - **Requirement** the finding names, if any.
 - **Repeats:** the prior ID the finding starts with, or the ledger finding it matches by the dual review's rule: the same failure scenario against the same requirement ([matching](dual.md#4-matching)).

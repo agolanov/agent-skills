@@ -54,7 +54,7 @@ The attempt directory holds `argv.txt` (the command and its words), `session-id`
 
 Read these with **Validate**; the caller owns the retry budget.
 
-- **Native tool, context and target.** Claude: the last result event names the command (`local_command: code_review`) or the stream holds the expanded command, and the command's agent records under `<project dir>/<session id>/subagents/` hold the reads of `context.md` and of the diff or files. Codex: `stderr.log` holds the session ID, the prompt and every command the review ran; the review delegate whose `parent_thread_id` is that ID is the review-mode record.
+- **Native tool, context and target.** Claude: the last result event names the command (`local_command: code_review`) or the stream holds the expanded command, and the command's agent records under `<project dir>/<session id>/subagents/` hold the reads of `context.md` and of the pinned [target and context](review-wrapper.md#target), including mapped attempt files when used. Codex: `stderr.log` holds the session ID, the prompt and every command the review ran; the review delegate whose `parent_thread_id` is that ID is the review-mode record.
 - **Settings.** One lookup by the session ID ([child settings check](launch-settings.md#child-settings-check), [typed settings fields](launch-settings.md#typed-settings-fields)). Codex: the delegate ran the review, so its values decide; the producer's header corroborates. Claude: every agent record of the command counts.
 - **Launch failure.** A model or effort rejection, a capacity, account or permission failure at startup, or a missing executable.
 - **Coverage limitation.** A denied tool call inside a running session: disclosed, and judged against the required coverage.
