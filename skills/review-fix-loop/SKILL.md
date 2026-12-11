@@ -94,6 +94,8 @@ Adjudicate every finding in the record by its normalized severity ([severity map
 
 Fix the round's accepted and minor findings in one commit and apply step 2.3's affected-check gate before committing; a failed check (even PASS text with a nonzero exit) blocks dependent work until resolved within authority. A missing dependency needing broader authority is a reported blocker.
 
+**Fix size.** A fix is the smallest change that closes its finding. Where a finding can be closed either by adding something the requirements do not name (a component, a procedure, a check) or by narrowing or removing a statement, narrow or remove. An in-scope finding of a scoped round concerns the loop's own fix: when the requirements hold without what that fix added, remove or simplify it instead of repairing it, and record that as the finding's fix. When every way to close a finding changes behaviour the requirements name, ask the user, with a recommendation.
+
 **After the fix commit.** Read whether the final pass has run from the record's round sections, not from the header alone: it has run when a round after the latest `round 1` review (a document review's approved restart is one) has the review kind `final pass` or targets the complete task (a final pass or a disposition round), a launched round counting before its result. When the header disagrees with the sections, correct it to match them by the record's [header updates](references/loop-record.md#header-updates), add `Header corrected: <field> <old> → <new>, from round sections` to the current round section, then choose the row. A resumed record does the same before it decides whether the final pass is pending (step 3) or decides an unstarted scoped round by this table.
 
 | State | Next |
