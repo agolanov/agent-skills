@@ -12,7 +12,7 @@ Each attempt reviews the [pinned documents](../../independent-review/references/
 
 ## Ownership check
 
-After a suite or reviewer stops, inspect each difference against the saved boundary. Attribute a parallel change using evidence of the other session’s edit, commit or merge and the paths it changed. An untouched owned set alone does not establish who wrote elsewhere. Preserve reviewer or suite writes and unattributed differences (including untracked files) as `checkout changed` and stop for write recovery before any ownership decision, even on an owned path. For an attributed parallel change, run the ownership comparisons below: unchanged owned paths preserve an otherwise valid review and its retry budget. Keep the captures and their disposition. Accept suite coverage only for matching test inputs.
+After a suite or reviewer stops, preserve the captures and classify differences before accepting its result. A demonstrated producer write goes to write recovery first, wherever it occurred. For a change attributed to another writer (for example by their commit, merge or confirmation), apply the owned-path comparisons below. If the writer is unknown, ask who made the change and preserve it without spending an attempt. For an owned edit, the user can confirm it as theirs and choose the ownership decision in the same exchange. Unresolved attribution blocks; never infer a reviewer write from a changed path alone. An unrelated parallel edit preserves an otherwise valid attempt. Accept suite coverage only for matching test inputs.
 
 When each attempt ends (once per shared dual phase), before any fix, and once at finishing, run in the docs checkout and keep the command and exit in the round's record:
 
@@ -23,7 +23,7 @@ At this same checkpoint also compare `R` with HEAD and with the index (the same 
 `R` is the attempt's reviewed commit; at finishing, the loop's last commit when it follows the last review, else the last reviewed commit. Before using an unreviewed minor-only fix as that baseline, require its parent to match the last reviewed commit on those paths (the same diff between the two commits); combine any breach on `<last reviewed commit>..<fix parent>` with every breach from the fix to the current HEAD, index and working tree. Ask once, naming the commits and paths from both ranges and any uncommitted edits before accepting a restart.
 
 - **0:** continue from the docs checkout's current HEAD (same top level and branch); nothing is spent. Fix commits go on that HEAD, own paths only.
-- **1:** ownership breach for an external edit to owned content after the attribution check above. Stop and ask the user, naming the changed documents and their commits (`git --literal-pathspecs log --oneline <R>..HEAD -- <paths>`) or "uncommitted":
+- **1:** ownership breach at any checkpoint. Stop and ask the user, naming the changed documents and their commits (`git --literal-pathspecs log --oneline <R>..HEAD -- <paths>`) or "uncommitted":
   - **Continue on the new content:** once no uncommitted change to them is left (the user commits or removes it), start again from step 2 with a complete files pass on the current HEAD, even if the old final pass ran; earlier answers no longer apply; the record, round count and round limit carry on. Record the approved commit IDs and owned paths with the decision and pass them to the refiner in the status report.
   - **Stop:** `blocked: ownership breach: <paths>`.
 
