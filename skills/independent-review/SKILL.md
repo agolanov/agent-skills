@@ -38,36 +38,36 @@ This rule selects what the context file's `Requirements` names ([The context fil
 
 Every native attempt carries the wrapper and a context file `<attempt dir>/context.md`, both filled by [review-wrapper.md](references/review-wrapper.md). The native tool finds the defects; nothing else is sent to it. A caller may supply a complete prompt instead, as the dual review does for its cross-check: it goes on stdin unchanged, without `/code-review`, and its required report governs **Validate**.
 
-Before launch apply the [suite contract](references/checkout-state.md#resolve-checks-and-bind-suite-evidence) in the reviewed tree. A scoped round can carry broader coverage pending with passing affected checks. The final review needs complete applicable coverage or the missing runs, with [merge-candidate checks](references/checkout-state.md#merge-candidate-checks) still pending. Give the reviewer commands and results in the context file. For a reviewer-assigned check include the [reviewer-run line](references/review-wrapper.md#added-lines) and require runtime evidence.
+Before launch apply the [suite contract](references/checkout-state.md#resolve-checks-and-bind-suite-evidence) for the reviewed commit. A scoped round can carry broader coverage pending with passing affected checks. The final review needs complete applicable coverage or the missing runs, with [merge-candidate checks](references/checkout-state.md#merge-candidate-checks) still pending. Give the reviewer commands and results in the context file. For an applicable reviewer-assigned check include the [reviewer-run line](references/review-wrapper.md#added-lines) and require runtime evidence.
 
 ## Launch
 
 With `--dual`, follow [the dual review](references/dual.md) instead: it runs every attempt through these sections.
 
-1. **Identity.** For a files-form task verify the live docs checkout’s top level and branch here and its pinned commit in the snapshot. Otherwise verify the requested checkout, branch and HEAD by [checkout state](references/checkout-state.md#record-and-compare-git-evidence).
+1. **Identity.** Verify the supplied checkout’s top level, branch and actual HEAD by [checkout state](references/checkout-state.md#record-and-compare-git-evidence). Resolve the requested commit independently in that repository.
 2. **Attempt directory.** A fresh directory outside every checked tree holds the prompt, `context.md`, answer, logs, Git evidence, preserved diff, `findings.md` and `result.md`.
-3. **Snapshot.** For a files-form task, including its scoped fix ranges, clone the docs repository at the reviewed commit using [Direct use](references/direct-use.md) step 4 with `git clone --no-hardlinks` (under `--dual`, use the shared `<dual dir>/tree`). After detached checkout, if the clone has an alternates file, run `git repack -a` in the clone before removing its own alternates file; require independent storage before launch. Only the snapshot is monitored. Name target and context documents inside it and read project rules and related code in the project checkout. Require the snapshot HEAD to equal the pinned SHA, every run document to resolve to committed content inside it, and the launch to preserve the source checkout’s permission restrictions. Live project rules govern, including at native startup: require the effective rules to match the live project’s rules, including additions and deletions; block if the launch cannot ensure that. If cloning or any prerequisite fails, block before launch without spending an attempt.
+3. **Reviewed state.** Run in the checkout the task supplies, preserving its branch, local edits, effective live project rules and permission restrictions. Block before launch if these cannot be preserved. Read the requested committed version from Git when working files differ. Use [pinned inputs](references/review-wrapper.md#target) for document reviews. Run checks only where their inputs match that version, or record the coverage gap.
 4. **Target.** An [empty target](references/review-wrapper.md#empty-target) launches nothing and spends no attempt.
 5. **Before.** Record the four Git commands in every monitored tree; a failed boundary launches nothing and spends no attempt.
 6. **Run.** One attempt through the guide of the place: `background` → [CLI reviewers](references/cli-reviewers.md), `window` → [window reviewers](references/window-reviewers.md).
-7. **After.** Record and compare the four commands again, after the window guide's stopped-process barrier for a window. A parallel caller uses one shared before and one shared after set; a direct-use clone covers both trees. Carry the reference's evidence limits in every record.
+7. **After.** Record and compare the four commands again, after the window guide's stopped-process barrier for a window. A parallel caller uses one shared before and one shared after set. Carry the reference's evidence limits in every record.
 
 ## Validate
 
 Use the evidence from the selected launch guide. For a valid native attempt require all of the following:
 
 - Completion per the selected guide (background: producer exit 0 and a non-error final result), with runtime proof that the assigned native tool ran.
-- **Context and target read:** the reviewing process's records hold a read of the attempt's `context.md` and of the range's diff or each target file. A report of no findings is valid only with this.
+- **Context and target read:** the reviewing process’s records show a successful read of the attempt’s `context.md` and the requested committed diff or files. For documents require [pinned target and context reads](references/review-wrapper.md#target), including in scoped fix rounds.
 - **A review report for this target:** findings that each name a path, or an explicit statement of no findings. A question, a refusal, a report on another commit or range, or one a style skill damaged until its findings carry no path is invalid. No verdict line or section is required.
 - **Claude level:** the command carried the resolved level (none under `cli-default`) and `--max-findings all`; an observed `low` is `invalid: /code-review ran at low`.
 - **Settings:** one targeted lookup by the launch's session ID ([child settings check](references/launch-settings.md#child-settings-check)). A known mismatch of the effective pair pauses acceptance: the user (through the caller; under `--auto` routed as a launch-settings mismatch) accepts the review with the observed settings or has the attempt retried, the retry spending it as an invalid attempt. An `unverified` field leaves the attempt valid and is named in `Settings evidence:`.
-- **State:** unchanged recorded Git evidence; a failed command is unavailable evidence, never clean.
+- **State:** unchanged recorded Git evidence or an accounted-for parallel docs change under the [ownership check](../review-fix-loop/references/document-review.md#ownership-check); a failed command is unavailable evidence, never clean.
 
 Failed, empty, stale or substituted results are invalid. With a caller-supplied prompt, its required report and checks govern; a failed one is `invalid: <the caller's reason>`.
 
 **Unavailable tool.** When the native tool cannot run (installed `codex review --help` lacks the prompt argument; Claude answers that `/code-review` is unknown or disabled; a window shows the same after its confirmed shutdown), the attempt is `invalid: native review tool unavailable: <system>, <evidence>`; a generic refusal is not this. It is not retried, no other engine or prompt is tried, and the caller reports it blocked.
 
-**Changed checkout.** A demonstrated difference takes precedence: `checkout changed` in `result.md`, its content and diff preserved outside the checkout, its source identified, returned for the caller's adjudication. This skill never resets or commits a write. A failed Git comparison without a proven difference is `invalid: state verification unavailable: <error>`. Either way record every other completion, settings and coverage condition, for both attempts after a shared failed after check.
+**Changed checkout.** For shared docs, first classify differences by the caller’s [ownership rule](../review-fix-loop/references/document-review.md#ownership-check) after the shutdown barrier. Otherwise a demonstrated difference takes precedence: `checkout changed` in `result.md`, its content and diff preserved outside the checkout, its source identified, returned for the caller's adjudication. This skill never resets or commits a write. A failed Git comparison without a proven difference is `invalid: state verification unavailable: <error>`. Either way record every other completion, settings and coverage condition, for both attempts after a shared failed after check.
 
 For a window, unconfirmed shutdown takes precedence even over a proven difference. Return the shutdown block and record the outcome per the [window barrier](references/window-reviewers.md#stop-confirm-capture-validate).
 
@@ -81,6 +81,7 @@ After a valid native attempt write `findings.md` and the derived verdict ([Findi
 Result: valid | invalid: <reason> | checkout changed; otherwise valid | checkout changed; otherwise invalid: <reason>
 Assignment: <background|window>/<codex|claude>[ via <command>], model <exact>, effort <exact>; engine native: codex review | native: /code-review <level | none (cli-default)> | caller-supplied prompt
 Settings evidence: <requested and observed model/effort, the record read; unverified fields named>
+Checkout: <absolute launch checkout, branch and launch HEAD>
 Target: <review kind; range <base>..<head> | files <paths> at <head>>; reviewed commit <full sha>
 Derived verdict: <CLEAN | CHANGES> (derived by this session from the native report) | none: <invalid attempt | caller-supplied prompt>
 Findings: <absolute findings.md | None>

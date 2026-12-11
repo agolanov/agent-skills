@@ -6,17 +6,19 @@ Read this for a `files`-form review (step 1.2): task documents in a docs reposit
 
 The run owns its documents: the documents to review and the context documents. The rest of the docs repository belongs to other sessions and the user, who may change, commit and merge it at any time. Project rules files are read live, like related code, and are not owned.
 
-## Snapshot
+## Reviewed commit
 
-Every attempt runs in a snapshot of its reviewed commit (independent-review [Launch](../../independent-review/SKILL.md#launch)). Its validity depends only on the snapshot: a moved HEAD of the docs checkout, merges included, never invalidates an attempt or spends budget.
+Each attempt reviews the [pinned documents](../../independent-review/references/review-wrapper.md#target), including for scoped fixes, while recording Git evidence in the shared docs checkout.
 
 ## Ownership check
+
+After confirmed shutdown, inspect changes in the shared checkout. A parallel edit or merge with unchanged owned paths preserves an otherwise valid attempt and spends no retry. Route an external change to owned paths through the decision below. Return a demonstrated reviewer write to the usual write recovery, and block on unexplained changes or unavailable evidence. Keep the actual before/after captures and their disposition.
 
 When each attempt ends (once per shared dual phase), before any fix, and once at finishing, run in the docs checkout and keep the command and exit in the round's record:
 
     git -C <docs checkout> --literal-pathspecs diff --quiet <R> -- <run documents>
 
-At this same checkpoint also compare `R` with HEAD and with the index (the same command with `<R> HEAD` and with `--cached <R>`, respectively). Apply the outcomes below across all three comparisons: an error blocks, then any difference is a breach; continue only when all exit 0. Include every tracked link and final referent used to resolve an owned document in the snapshot.
+At this same checkpoint also compare `R` with HEAD and with the index (the same command with `<R> HEAD` and with `--cached <R>`, respectively). Apply the outcomes below across all three comparisons: an error blocks, then any difference is a breach; continue only when all exit 0. Include every tracked link and final referent used to resolve an owned document at the reviewed commit.
 
 `R` is the attempt's reviewed commit; at finishing, the loop's last commit when it follows the last review, else the last reviewed commit. Before using an unreviewed minor-only fix as that baseline, require its parent to match the last reviewed commit on those paths (the same diff between the two commits); combine any breach on `<last reviewed commit>..<fix parent>` with every breach from the fix to the current HEAD, index and working tree. Ask once, naming the commits and paths from both ranges and any uncommitted edits before accepting a restart.
 

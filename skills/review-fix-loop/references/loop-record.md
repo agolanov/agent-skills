@@ -36,7 +36,7 @@ Next D: <dual: next free D<n>, starting at 1>
 ## Round 1
 Effective reviewer settings: <per system: exact model/effort; dual loop's scoped round: the one reviewer, <system> <model>/<effort>; settings evidence; retained on retry>
 Target: <review kind: round 1 | final pass | scoped round | disposition round; range <base>..<head> | files <paths> at <head>; added wrapper line: security | none | decisions only>
-Reviewed commit: <HEAD>
+Reviewed commit: <full target SHA>
 Context file: <absolute path of the attempt's context.md>
 Findings file: <absolute path of the attempt's findings.md>
 Last derived verdict: <none or the previous round's derived verdict>
@@ -50,7 +50,7 @@ Findings/decisions:
 Fix commit: <single hash and finding IDs, or none>; next: <final pass | scoped round | no review: minor-only | disposition round>
 Checks: <fresh commands/cwd/exits/tested states/checkout and affected coverage; immutable run paths; Git outputs/comparison; dependency/profile/environment facts and gaps>
 Acceptance: <current committed target; original-run/acceptance links; intervening differences and disposition; unchanged coverage and fresh checks; pending broader coverage and phase/producer obligations>
-State: <before/after Git output/exit/diagnostic paths; comparison result/exits/errors; retained recovery baseline; document review: snapshot path and each ownership check's command and exit>; ignored files and untracked-file contents not covered; Git flags/normalization may hide bytes; nested repositories/submodules not recursively covered; transient restored writes not detected
+State: <before/after Git output/exit/diagnostic paths; comparison result/exits/errors; retained recovery baseline; document review: launch checkout, reviewed commit, pinned input paths and each ownership check's command and exit>; ignored files and untracked-file contents not covered; Git flags/normalization may hide bytes; nested repositories/submodules not recursively covered; transient restored writes not detected
 Verification: complete | incomplete: <checks/coverage gaps>
 Pending-round retry count: <retained across reconciliation; dual: spent attempts per reviewer per call in the round's state.md>
 

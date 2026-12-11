@@ -6,7 +6,8 @@
 
 ```markdown
 # Dual review state
-Checkout: /absolute/checkout <or clone <dual dir>/tree of /absolute/checkout>
+Checkout: /absolute/launch/checkout
+Launch HEAD: <full sha>
 Branch: feature/task
 Fixed base: <full sha>
 Reviewed commit: <full sha>
@@ -18,7 +19,7 @@ Required phase/producer: <per check, source and obligation; None when absent>
 Unavailable coverage: <None | checks/reasons>
 Assignment: dual (<background|window>): codex[ via <command>] <model>/<effort>; claude[ via <command>] <model>/<effort>
 Settings evidence: <per reviewer: requested and observed model/effort, the record read, unverified fields>
-Window identity: <not applicable (background) | persisted token path/allocation; owner entrypoint; per-attempt names/launch IDs/capabilities; clone/source mappings>
+Window identity: <not applicable (background) | persisted token path/allocation; owner entrypoint; per-attempt names/launch IDs/capabilities; checkout>
 Original suite runs: <immutable absolute records; ordered commands/cwd/source, actual exits, original tested checkout/HEAD/dirty inputs, dependency/profile/environment facts; caller or controller producer | no complete suite defined>
 Current target/acceptance: <full committed SHA/checkout/branch; successful boundary; acceptance path with inspected intervening diff/dispositions and input applicability>
 Fresh checks: <run paths; actual commands/cwd/exits/tested state and coverage | None>
@@ -46,7 +47,7 @@ Completion recovery: <None | affected phase/attempts; every participant's owner/
 - completion-pending example: <system/phase/attempt>; invalid: reviewer shutdown unconfirmed <or checkout changed; otherwise invalid: reviewer shutdown unconfirmed>; <result.md>; spend <already charged once | pending existing caller rule>; Dialogs: <saved record>
 
 ## Phases
-- <suite | review | cross-check | retry>; attempts <identifiers>; owned shutdown <not applicable | per-participant owner/name/launch, close/alive exits and retained-window diagnostics>; tree <clone/original/checkout>: before/after <Git output/exit/diagnostic paths; final after only once every participant is stopped>; comparison <result path and exit>; errors <None|details>; preserved diff <path>; pending recovery baseline <path|None>; ignored files and untracked-file contents not covered; Git flags/normalization may hide bytes; nested repositories/submodules not recursively covered; transient restored writes not detected
+- <suite | review | cross-check | retry>; attempts <identifiers>; owned shutdown <not applicable | per-participant owner/name/launch, close/alive exits and retained-window diagnostics>; checkout <absolute path>: before/after <Git output/exit/diagnostic paths; final after only once every participant is stopped>; comparison <result path and exit>; errors <None|details>; preserved diff <path>; pending recovery baseline <path|None>; ignored files and untracked-file contents not covered; Git flags/normalization may hide bytes; nested repositories/submodules not recursively covered; transient restored writes not detected
 - Reconciled new-commit baseline: <explicit caller target/authorization, Git outputs, unexplained residual changes check | None>
 ```
 
