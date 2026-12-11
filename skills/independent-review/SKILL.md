@@ -38,13 +38,13 @@ This rule selects what the context file's `Requirements` names ([The context fil
 
 Every native attempt carries the wrapper and a context file `<attempt dir>/context.md`, both filled by [review-wrapper.md](references/review-wrapper.md). The native tool finds the defects; nothing else is sent to it. A caller may supply a complete prompt instead, as the dual review does for its cross-check: it goes on stdin unchanged, without `/code-review`, and its required report governs **Validate**.
 
-Before launch apply the [suite contract](references/checkout-state.md#resolve-checks-and-bind-suite-evidence) for the reviewed commit. A scoped round can carry broader coverage pending with passing affected checks. The final review needs complete applicable coverage or the missing runs, with [merge-candidate checks](references/checkout-state.md#merge-candidate-checks) still pending. Give the reviewer commands and results in the context file. For an applicable reviewer-assigned check include the [reviewer-run line](references/review-wrapper.md#added-lines) and require runtime evidence.
+Before launch apply the [suite contract](references/checkout-state.md#resolve-checks-and-bind-suite-evidence) for the reviewed commit. A scoped round can carry broader coverage pending with passing affected checks. The final review needs complete applicable coverage or the missing runs, with [merge-candidate checks](references/checkout-state.md#merge-candidate-checks) still pending. Give the reviewer commands and results in the context file. When a requirement assigns a check to the reviewer, send the [reviewer-run line](references/review-wrapper.md#added-lines) only for checks runnable under [Launch](#launch) step 3. Require runtime evidence.
 
 ## Launch
 
 With `--dual`, follow [the dual review](references/dual.md) instead: it runs every attempt through these sections.
 
-1. **Identity.** Verify the supplied checkout’s top level, branch and actual HEAD by [checkout state](references/checkout-state.md#record-and-compare-git-evidence). Resolve the reviewed commit separately. For a files-form task the shared-docs rules apply in every round, including scoped fix ranges.
+1. **Identity.** Verify the supplied checkout’s top level, branch and actual HEAD by [checkout state](references/checkout-state.md#record-and-compare-git-evidence). Resolve the reviewed commit in that repository. For a files-form task the shared-docs rules apply in every round, including scoped fix ranges.
 2. **Attempt directory.** A fresh directory outside every checked tree holds the prompt, `context.md`, answer, logs, Git evidence, preserved diff, `findings.md` and `result.md`.
 3. **Reviewed state.** Run in the supplied checkout with its branch, local edits, permissions and live project rules preserved. If working files differ, read the [requested version](references/review-wrapper.md#target) from Git. Run checks on matching inputs or report the gap. If the launch cannot preserve the checkout or its restrictions, stop before starting.
 4. **Target.** An [empty target](references/review-wrapper.md#empty-target) launches nothing and spends no attempt.
@@ -57,7 +57,7 @@ With `--dual`, follow [the dual review](references/dual.md) instead: it runs eve
 Use the evidence from the selected launch guide. For a valid native attempt require all of the following:
 
 - Completion per the selected guide (background: producer exit 0 and a non-error final result), with runtime proof that the assigned native tool ran.
-- **Context and target read:** the runtime records show a read of `context.md` and the [pinned inputs](references/review-wrapper.md#target) used for the assessment, including supporting range code or required context documents.
+- **Context and target read:** require runtime reads of `context.md` and the range diff or every target file, including for a clean report. Verify supporting code and required context against the [pinned inputs](references/review-wrapper.md#target).
 - **A review report for this target:** findings that each name a path, or an explicit statement of no findings. A question, a refusal, a report on another commit or range, or one a style skill damaged until its findings carry no path is invalid. No verdict line or section is required.
 - **Claude level:** the command carried the resolved level (none under `cli-default`) and `--max-findings all`; an observed `low` is `invalid: /code-review ran at low`.
 - **Settings:** one targeted lookup by the launch's session ID ([child settings check](references/launch-settings.md#child-settings-check)). A known mismatch of the effective pair pauses acceptance: the user (through the caller; under `--auto` routed as a launch-settings mismatch) accepts the review with the observed settings or has the attempt retried, the retry spending it as an invalid attempt. An `unverified` field leaves the attempt valid and is named in `Settings evidence:`.
