@@ -12,7 +12,7 @@ Each attempt reviews the [pinned documents](../../independent-review/references/
 
 ## Ownership check
 
-The loop owner handles demonstrated writes before evaluating external changes: reviewer writes under step 4, suite writes under [suite write adjudication](../../independent-review/references/checkout-state.md#run-records-and-applicability). A dual caller passes its write decision through the existing dual resume; a suite write spends no reviewer attempt. Preserve unexplained changes for clarification before charging an attempt. Only external changes reach the ownership decision below. An external merge with unchanged owned paths preserves the pinned review and budget. Keep the evidence of origin and disposition in the round record, including complete producer records when used to rule out a write.
+The loop owner handles demonstrated writes before evaluating external changes: reviewer writes (including their checks) under step 4, owner-run suite writes under [suite write adjudication](../../independent-review/references/checkout-state.md#run-records-and-applicability). A dual caller passes its write decision through the existing dual resume; an owner-run suite spends no reviewer attempt. Preserve unexplained changes for clarification before charging an attempt. Only external changes reach the ownership decision below. An external merge with unchanged owned paths preserves the pinned review and budget. Keep the evidence of origin and disposition in the round record, including complete producer records when used to rule out a write.
 
 Before launch, after a suite or reviewer stops (once per shared dual phase), on continuation, before fixing and at finishing, run in the docs checkout and keep the command and exit in the round's record:
 

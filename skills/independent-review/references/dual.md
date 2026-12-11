@@ -6,7 +6,7 @@ Codex and Claude review one recorded commit target in parallel, in separate CLI 
 - `checkout changed: <state.md>`;
 - `blocked: <codex|claude|codex and claude> invalid result` (budget exhausted);
 - `blocked: <codex|claude|codex and claude> reviewer shutdown unconfirmed` with `<state.md>` (completion recovery pending);
-- the files-form caller’s [ownership-check block](../../review-fix-loop/references/document-review.md#ownership-check) with `<state.md>` when the ordinary Git captures succeeded but ownership could not be compared, including after an unclassified HEAD move. Save the failed command and exit, phase and validated attempt outcomes in `state.md`. The comparison itself spends nothing. Charge independently invalid attempts once. On resume retry the comparison without `--write` and reuse the saved outcomes. Demonstrated producer writes keep their usual recovery.
+- the files-form caller’s ownership-check block with `<state.md>` ([Settings and target](#1-settings-and-target)).
 
 A caller (`review-fix-loop` with the `dual` assignment) supplies the absolute checkout, branch, fixed base, reviewed commit, review kind with target form and target, requirements and checks, both reviewers' settings, its round directory as `<dual dir>`, its resolved checks with run/acceptance evidence and pending coverage, and the ledger of step 4. Direct use resolves them in step 1.
 
@@ -26,7 +26,7 @@ Direct use takes target, preflight and requirements from [Direct use](direct-use
 
 Resolve the checks by the [suite contract](checkout-state.md#resolve-checks-and-bind-suite-evidence), accepting the caller's resolved set. The commands, their results and the remaining obligations reach the reviewers as data in the context files and cross-check prompts.
 
-For a document review, the dual controller applies the caller’s [ownership check](../../review-fix-loop/references/document-review.md#ownership-check) in the live docs checkout at each suite, review or cross-check phase boundary, before retrying, advancing or returning. Record it once for all attempts sharing that boundary and return a breach or unresolved difference as `checkout changed: <state.md>` to the caller. An unavailable ownership comparison takes the caller’s block above.
+For a document task, apply the caller’s [ownership rule](../../review-fix-loop/references/document-review.md#ownership-check) once per shared phase boundary before retrying, advancing or returning. After successful ordinary captures, a proven producer write takes `checkout changed` precedence. If the ownership comparison fails, save its command and exit, phase, answers and independently invalid attempts in `state.md`, with State validation pending. Charge each independent invalidity once. Resume without `--write` and repeat the comparison. Once available, finish the ownership check: return a breach or unexplained difference as `checkout changed: <state.md>`. Apply the budget and reuse eligible answers only after that decision.
 
 ## 2. Complete suite
 
@@ -70,7 +70,7 @@ A unique finding that repeats a ledger cross-check rejection by the same reviewe
 
 ## 5. Cross-check
 
-Each unique in-scope finding that is not a `repeat` goes to the other reviewer: one cross-check call per verifier, in a fresh process, carrying all the other reviewer's unique findings. Two verifiers form a parallel phase as in step 3; one direction runs alone; a reviewer-run obligation in this phase makes them run one after the other without the concurrency line, each on its own boundary, a write after the first stopping the phase before the second. No unique finding, no cross-check.
+Each unique in-scope finding that is not a `repeat` goes to the other reviewer: one cross-check call per verifier, in a fresh process, carrying all the other reviewer's unique findings. Two verifiers form a parallel phase as in step 3; one direction runs alone; a runnable complete check explicitly assigned to this cross-check makes them run one after the other without the concurrency line, each on its own boundary, a write after the first stopping the phase before the second. No unique finding, no cross-check.
 
 Fill the [cross-check prompt](cross-check-prompt.md) per verifier and launch it through independent-review in place of the wrapper (`--native no`), in `cross-check/<verifier>/attempt-<n>/`. Its report checks: a `CROSS-CHECK REPORT` block, wherever it appears, gives every listed source ID `confirmed` or `rejected`, a severity and checkable evidence (code quoted with path:line, a run with command and result, or a quoted requirement); a rejection of a finding with a runnable reproduction gives that run's command and result and shows against a quoted requirement that it demonstrates no violation. A listed ID without verdict or evidence, or a reproduction rejected unrun, makes the attempt `invalid: evidence-free cross-check of <ID>`; the retry sends the same list. The prompt's check commands add no blanket suite run.
 
