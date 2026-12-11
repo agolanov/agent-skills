@@ -93,7 +93,7 @@ For an old record naming a clone and its source, recover the interrupted phase i
 
 Every interrupted phase follows [Phase recovery and resume](checkout-state.md#phase-recovery-and-resume), pending windows first.
 
-For shared docs, retain the pinned target and apply the recorded ownership disposition to an explained parallel change. For other changes:
+For shared docs apply the [ownership check](../../review-fix-loop/references/document-review.md#ownership-check) to the fresh comparison. Keep the pinned target for explained external changes only when all owned paths are unchanged. An external owned edit ends same-target resume: follow the ownership decision to stop or begin a complete pass on approved content, discarding old answers. Otherwise use the applicable recovery below.
 
 - **Same reviewed target:** apply the [same-target recovery comparison](checkout-state.md#phase-recovery-and-resume) in every monitored tree, including its shared-docs exception; unresolved differences return `checkout changed` again. Then `invalidating` spends one attempt per reviewer in the phase (none for the suite) and `scratch` reuses otherwise-valid answers without spending. A completed writing suite with restoration proven is kept, not rerun.
 - **Explicit new reviewed target:** after [new-target reconciliation](checkout-state.md#phase-recovery-and-resume) with the caller’s new target, a recorded reconciled baseline and no unexplained residue, apply the answer's spending, void earlier review answers, refresh suite applicability and restart review on the new commit (direct use: `<base>..<new commit>`). Spent attempts, ledger and `Next D` are never reset.
