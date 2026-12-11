@@ -6,7 +6,7 @@ Codex and Claude review one recorded commit target in parallel, in separate CLI 
 - `checkout changed: <state.md>`;
 - `blocked: <codex|claude|codex and claude> invalid result` (budget exhausted);
 - `blocked: <codex|claude|codex and claude> reviewer shutdown unconfirmed` with `<state.md>` (completion recovery pending);
-- the files-form caller’s [ownership-check block](../../review-fix-loop/references/document-review.md#ownership-check) with `<state.md>` when its comparison is unavailable. Keep the phase and budget; on `--resume` repeat that comparison before advancing.
+- the files-form caller’s [ownership-check block](../../review-fix-loop/references/document-review.md#ownership-check) with `<state.md>` when only its comparison is unavailable. After the ordinary phase boundary succeeds, save the failed ownership command and exit as the block reason with the interrupted phase and its unchanged spend. Resume that comparison without `--write` before advancing.
 
 A caller (`review-fix-loop` with the `dual` assignment) supplies the absolute checkout, branch, fixed base, reviewed commit, review kind with target form and target, requirements and checks, both reviewers' settings, its round directory as `<dual dir>`, its resolved checks with run/acceptance evidence and pending coverage, and the ledger of step 4. Direct use resolves them in step 1.
 
@@ -30,7 +30,7 @@ For a document review, the dual controller applies the caller’s [ownership che
 
 ## 2. Complete suite
 
-This session runs required suites one at a time before any reviewer, subject to [Launch](../SKILL.md#launch) step 3: it accepts applicable retained coverage or runs the missing checks under the [suite contract](checkout-state.md#resolve-checks-and-bind-suite-evidence), keeping original runs and current-target acceptances. When a requirement names the reviewer as the one who runs a check, that phase runs the two reviewers one after the other, without the dual line and with the reviewer-run line, so no two complete suites run at once. Scoped loop rounds may carry passing affected checks with broader coverage pending; the final review needs complete applicable coverage or the missing runs, with [merge-candidate checks](checkout-state.md#merge-candidate-checks) still pending.
+This session runs required suites one at a time before any reviewer, subject to [Launch](../SKILL.md#launch) step 3: it accepts applicable retained coverage or runs the missing checks under the [suite contract](checkout-state.md#resolve-checks-and-bind-suite-evidence), keeping original runs and current-target acceptances. For scheduling and prompts below, a reviewer-run obligation means at least one assigned check can run on the reviewed inputs in that phase. Run those reviewers one after the other with the reviewer-run line; other assigned checks remain pending under the suite contract. Scoped loop rounds may carry passing affected checks with broader coverage pending; the final review needs complete applicable coverage or the missing runs, with [merge-candidate checks](checkout-state.md#merge-candidate-checks) still pending.
 
 Every suite phase has before/after Git evidence. A suite write is preserved and returned as `checkout changed: <state.md>` before any reviewer launches. A capture failure blocks before reviewers and spends no attempt. A failed suite goes to direct-use reviewers as it is and makes Verification incomplete; a loop caller keeps its stricter gate.
 

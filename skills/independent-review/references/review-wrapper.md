@@ -30,7 +30,7 @@ The caller supplies one of two forms; direct use always has the range form.
 - **Range**, for a task that is the changes of a commit range. A complete task (round 1, final pass, disposition round, direct use) is `<fixed base>..<reviewed commit>`; a scoped round is `<fix commit>^..<fix commit>`.
 - **Files**, for a task that is named whole files whose history is no single task range: the documents `refining-task-docs` reviews, already committed between other tasks' commits when the loop starts. The complete passes (round 1, final pass, disposition round) name the files as they are at the reviewed commit, by repository-relative path; a scoped round is still the range of its fix commit.
 
-For a range with differing live files, identify both endpoints in `context.md` and direct the reviewer to read supporting code at the corresponding commit. Require runtime evidence for those reads. Read named in-repository requirements for that range at the target commit unless the caller specifies another version. For document tasks, including scoped fixes, resolve each target and context path through its tracked links to a blob at the reviewed commit. Block on a missing, cyclic or out-of-tree input. Use live project rules for the original paths and live related code.
+For a range with differing live files, identify both endpoints in `context.md` and direct the reviewer to read supporting code at the corresponding commit. Require runtime evidence for those reads. Read named in-repository requirements for that range at the target commit unless the caller specifies another version. For document tasks, including scoped fixes, resolve each target and context path through its tracked links to a blob at the reviewed commit. Block on a missing, cyclic or out-of-tree input. Project rules governing the original paths and related project code always come from the live project checkout.
 
 Name the original paths and commits in `context.md`. A tool that needs paths gets separate ordinary files with the committed bytes in the attempt directory. Map these files to the original paths and lines. Verify from the native records that it read the pinned inputs, including required context. A live file read counts only with evidence its bytes matched.
 
@@ -81,7 +81,7 @@ An empty target launches nothing and spends no attempt. Direct use asks for the 
 <one line on the task; the review kind: complete task | fix commit <sha> of round <n> | decisions only; task-owned paths and exclusions; for a document review, `Related code: <absolute project checkout>`>
 
 ## Requirements
-<requirement documents as paths with the exact relevant sections, or the task text verbatim; live project rules governing the original paths; in direct use, the stated only sources>
+<requirement documents as paths with the exact relevant sections, or the task text verbatim; the commit or live source of each required read, including live project rules governing the original paths; in direct use, the stated only sources>
 
 ## Prior findings
 <one line per ledger finding: ID; severity; path:line; scenario and violated requirement; evidence; decision with its basis; fix commit>
