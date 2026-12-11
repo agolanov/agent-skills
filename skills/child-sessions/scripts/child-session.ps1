@@ -260,12 +260,13 @@ function Assert-ChildSessionPane {
 function Start-ChildSession {
     param([string[]]$Vector)
     $agent=$env:CHILD_SESSION_AGENT; if (-not $agent) { $agent='claude' }
-    $model='';$effort='';$split='';$i=0
+    $model='';$effort='';$split='';$codexDaemon='off';$i=0
     $cliArgs=New-Object Collections.Generic.List[string]
     while ($i -lt $Vector.Count -and $Vector[$i].StartsWith('--') -and $Vector[$i] -ne '--') {
         if ($i+1 -ge $Vector.Count -or ($Vector[$i+1] -eq '' -and $Vector[$i] -cne '--cli-arg')) { throw 'Open option requires a value.' }
         switch -CaseSensitive ($Vector[$i]) {
             '--agent' { $agent=$Vector[$i+1] }
+            '--codex-daemon' { $codexDaemon=$Vector[$i+1]; if ($codexDaemon -cnotin @('off','auto')) { throw '--codex-daemon must be off or auto' } }
             '--model' { $model=$Vector[$i+1] }
             '--effort' { $effort=$Vector[$i+1] }
             '--cli-arg' { $cliArgs.Add($Vector[$i+1]) }
@@ -298,6 +299,7 @@ function Start-ChildSession {
     }
     # Literal launch words: appended in order, never split or evaluated.
     foreach ($word in $cliArgs) { $cli.Add($word) }
+    if ($system -ceq 'codex' -and $codexDaemon -ceq 'off' -and -not $cli.Contains('--no-daemon')) { $cli.Insert(0,'--no-daemon') }
     $cli.Add('Read the brief at '+$brief+' completely and carry it out.')
     $launch=[Guid]::NewGuid().ToString('N')+[Guid]::NewGuid().ToString('N')
     $r=[pscustomobject]@{name=$name;backend=$backend;launch_id=$launch;runtime=$script:Runtime;checkout=$cwd;workspace=$script:HerdrWorkspace;window='';pane='';launcher=$null;agent=$null;phase='starting';exit_code=$null;closed=$false;dialog_counts='not observable'}

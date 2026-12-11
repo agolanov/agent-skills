@@ -7,6 +7,8 @@ description: Coordinates a separate Claude Code or Codex session when a task nee
 
 The caller sets the task, permissions and completion checks. The child gets a brief and writes its result to a status file.
 
+For Codex window and background launches, `--codex-daemon off|auto` defaults to `off`, which adds `--no-daemon`. Use `--codex-daemon auto` to leave the choice to Codex. Pass the selected mode to `open` or background `run` on each start, reopen and resume.
+
 ## Run places
 
 For a window, follow this file. For a native subagent or background CLI, follow the [run contract](references/run-contract.md#launch-and-wait). All three share its [place selection](references/run-contract.md#places), [brief fields](references/run-contract.md#brief), [permissions](references/run-contract.md#permissions) and [refusals](references/run-contract.md#refused-combinations). If the caller chose no system, pass its own system as `--agent`.

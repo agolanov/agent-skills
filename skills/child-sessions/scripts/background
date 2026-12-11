@@ -168,7 +168,9 @@ run_producer() {
   else
     if [ -n "${CHILD_SESSION_CODEX_ARGS+x}" ]; then read -r -a perm <<< "${CHILD_SESSION_CODEX_ARGS//$'\n'/ }"
     else perm=(--dangerously-bypass-approvals-and-sandbox); fi
-    vector=("$command" exec)
+    vector=("$command")
+    [[ $codex_daemon != off ]] || vector+=(--no-daemon)
+    vector+=(exec)
     [ -z "$session_id" ] || vector+=(resume)
     vector+=("${perm[@]}")
     [ "$model" = cli-default ] || vector+=(-c "model=\"$model\"")
@@ -210,7 +212,7 @@ die() { printf 'background: %s\n' "$*" >&2; exit 2; }
 
 main() {
   local action=${1:-} run_dir='' prompt='' checkout='' agent='' model=cli-default effort=cli-default
-  local session_id='' watch_seconds=60 command word seen=' ' launch_time now
+  local session_id='' watch_seconds=60 command word seen=' ' launch_time now codex_daemon=off
   local -a cli_args=()
   case ${OSTYPE:-} in msys*|cygwin*|win32*) die 'Use background.ps1 on native Windows';; esac
   case $action in prepare|run|wait) shift;; *) die 'Expected prepare, run or wait';; esac
@@ -223,6 +225,7 @@ main() {
       prepare/--prompt) prompt=$2;;
       run/--checkout) checkout=$2;;
       run/--agent) agent=$2;;
+      run/--codex-daemon) [[ $2 == off || $2 == auto ]] || die '--codex-daemon must be off or auto'; codex_daemon=$2;;
       run/--model) model=$2;;
       run/--effort) effort=$2;;
       run/--resume) session_id=$2;;

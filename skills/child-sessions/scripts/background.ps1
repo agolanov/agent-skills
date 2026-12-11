@@ -107,7 +107,9 @@ function Invoke-Producer {
     $outName = 'events.jsonl'; $idSource = 'events.jsonl'; $idPattern = '"session_id"\s*:\s*"([^"]+)"'
   } else {
     $perm = if (Test-Path Env:CHILD_SESSION_CODEX_ARGS) { @($env:CHILD_SESSION_CODEX_ARGS -split '\s+' | Where-Object { $_ -ne '' }) } else { @('--dangerously-bypass-approvals-and-sandbox') }
-    $vector = $lead + @('exec')
+    $vector = @($lead)
+    if ($codexDaemon -ceq 'off') { $vector += '--no-daemon' }
+    $vector += 'exec'
     if ($sessionId) { $vector += 'resume' }
     $vector += $perm
     if ($model -cne 'cli-default') { $vector += @('-c', ('model="' + $model + '"')) }
@@ -159,7 +161,7 @@ function Invoke-Background([string[]]$Words) {
   $action = $Words[0]
   $allowed = switch -CaseSensitive ($action) {
     prepare { @('--run-dir','--prompt') }
-    run { @('--run-dir','--checkout','--agent','--model','--effort','--resume','--cli-arg') }
+    run { @('--run-dir','--checkout','--agent','--codex-daemon','--model','--effort','--resume','--cli-arg') }
     wait { @('--run-dir','--seconds') }
     default { throw 'Expected prepare, run or wait' }
   }
@@ -199,6 +201,8 @@ function Invoke-Background([string[]]$Words) {
   $checkout = $options['--checkout']
   if (-not $checkout -or -not [IO.Path]::IsPathFullyQualified($checkout) -or -not [IO.Directory]::Exists($checkout)) { throw '--checkout requires an absolute directory path' }
   $agent, $command = $options['--agent'] -csplit ':', 2
+  $codexDaemon = $options['--codex-daemon'] ?? 'off'
+  if ($codexDaemon -cnotin @('off','auto')) { throw '--codex-daemon must be off or auto' }
   if ($agent -cnotin @('claude','codex')) { throw '--agent requires claude or codex, optionally SYSTEM:COMMAND' }
   $command = $command ?? $agent
   if ($command -cnotmatch '\A[A-Za-z0-9._/\\:+-]+\z') { throw 'Invalid launch command' }

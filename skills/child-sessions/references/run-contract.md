@@ -39,7 +39,7 @@ Status file: <absolute>
 Nested agents: <the line of launch-settings' Nested agents, with the rows the child's work uses>
 ```
 
-- A thin launcher consumes `--run` and the keys that set the worker it launches (`--model`, `--effort`) and writes every other key into `Arguments:`. In the orchestrators `--model` and `--effort` set the implementer, so they stay in `Arguments:`.
+- A thin launcher consumes `--run` and the keys that set the worker it launches (`--model`, `--effort`, `--codex-daemon`) and writes every other key into `Arguments:`. Record an explicit daemon choice as `Codex daemon: off|auto` in the brief and reuse it on restart or resume. In the orchestrators `--model` and `--effort` set the implementer, so they stay in `Arguments:`.
 - The child reads `Skill:` completely and performs that skill `inline` in its own session with `Arguments:`, adding `--auto` when `Auto: yes` (the parent writes `yes` when its own run has `--auto`), and then follows [auto.md](auto.md) as a child; with `Auto: no` it asks as the skill says. `Authority:` bounds what it writes, commits and decides. It writes the status file by [status-file.md](status-file.md).
 - A skill's own brief template is a run-contract brief too. Its identity block carries `Place:` and `Auto:`; its Work replaces `Skill:` and `Arguments:`. Its explicit `Authority:` line, or its explicit Work, Ownership and boundary instructions together, supplies the authority bound. These instructions must agree. An omitted label grants no additional authority.
 - A subagent's last message lands in the parent's context: the brief tells it to end with the status file's first line only.
