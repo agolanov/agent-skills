@@ -50,7 +50,7 @@ Findings/decisions:
 Fix commit: <single hash and finding IDs, or none>; next: <final pass | scoped round | no review: minor-only | disposition round>
 Checks: <fresh commands/cwd/exits/tested states/checkout and affected coverage; immutable run paths; Git outputs/comparison; dependency/profile/environment facts and gaps>
 Acceptance: <current committed target; original-run/acceptance links; intervening differences and disposition; unchanged coverage and fresh checks; pending broader coverage and phase/producer obligations>
-State: <before/after Git output/exit/diagnostic paths; comparison result/exits/errors; retained recovery baseline; document review: launch checkout, reviewed commit, pinned input paths and each ownership check's command and exit>; ignored files and untracked-file contents not covered; Git flags/normalization may hide bytes; nested repositories/submodules not recursively covered; transient restored writes not detected
+State: <before/after Git output/exit/diagnostic paths; source and scope of any explicit sole-writer assignment at before; comparison result/exits/errors; retained recovery baseline; document review: launch checkout, reviewed commit, pinned input paths and each ownership check's command and exit>; ignored files and untracked-file contents not covered; Git flags/normalization may hide bytes; nested repositories/submodules not recursively covered; transient restored writes not detected
 Verification: complete | incomplete: <checks/coverage gaps>
 Pending-round retry count: <retained across reconciliation; dual: spent attempts per reviewer per call in the round's state.md>
 
@@ -67,9 +67,9 @@ Squash command for the user (not executed): <command per `review-fix-loop` step 
 
 The header summarizes the round sections and changes with them:
 
-- `Final pass:` becomes `round <n> on <commit>` before the final pass's reviewer is started: write that round section's `Target:` line, then this line, then launch. A round section with no result is the pending round, launched or not. The `Final pass:` line returns to `not run` only at a document review's approved restart, whose complete pass is recorded with the kind `round 1`. An invalid final-pass attempt retried within the round's budget is the same round and leaves the line as it is.
+- `Final pass:` becomes `round <n> on <commit>` before the final pass's reviewer is started: write that round section's `Target:` line, then this line, then launch. An open round section with no result is the pending round, launched or not. The `Final pass:` line returns to `not run` only at a document review's approved restart, whose complete pass is recorded with the kind `round 1`. An invalid final-pass attempt retried within the round's budget is the same round and leaves the line as it is.
 - `Completed rounds:` grows by one when a valid result is recorded in its round section; invalid attempts never change it.
-- `Pending round:` becomes `<n+1>; invalid attempts: 0 of 2` when round `<n>`'s valid result is recorded; each invalid attempt changes only its invalid-attempts count.
+- `Pending round:` becomes `<n+1>; invalid attempts: 0 of 2` when round `<n>`'s valid result is recorded; each invalid attempt changes only its invalid-attempts count. On an approved files ownership restart, mark the interrupted section closed by the ownership decision, with its settled recovery and spend. Open the next numbered section as a complete `round 1` on the approved target and point `Pending round:` there with zero spent attempts. Keep the loop limit and count only valid results in `Completed rounds:`.
 
 Each round section's `Target:` names its review kind by the names of the skill's [review table](../SKILL.md#3-request-independent-review): `round 1`, `final pass`, `scoped round` or `disposition round`. The sections are the evidence: `review-fix-loop` step 5 checks the header against them before it chooses the next review or counts rounds.
 
