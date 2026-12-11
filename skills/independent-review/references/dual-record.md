@@ -4,6 +4,8 @@
 
 ## state.md
 
+For a pending shared boundary, record every affected attempt’s answer path, `result.md` path and pending State check under Attempts.
+
 ```markdown
 # Dual review state
 Checkout: /absolute/launch/checkout
@@ -43,7 +45,6 @@ Completion recovery: <None | affected phase/attempts; every participant's owner/
   - attempt-1: valid; <dual dir>/cross-check/codex/attempt-1/result.md; commit <sha>
     Dialogs: not observable: <unsupported observation capability>
 - claude cross-check: spent 0 of 2
-  - attempt-1: answer saved at <path>, State validation pending (see Block reason)
 - voided by restart on <new sha> (spend nothing): <result.md paths with their commit>
 - completion-pending example: <system/phase/attempt>; invalid: reviewer shutdown unconfirmed <or checkout changed; otherwise invalid: reviewer shutdown unconfirmed>; <result.md>; spend <already charged once | pending existing caller rule>; Dialogs: <saved record>
 

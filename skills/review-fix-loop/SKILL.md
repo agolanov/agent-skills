@@ -75,7 +75,7 @@ Record independent-review’s result for each attempt (`valid`, `invalid: <reaso
 - **Empty target:** `blocked: empty review target`.
 - **Native tool unavailable:** not retried; `blocked: <reason>`.
 - **Shutdown unconfirmed:** the round stays pending with its ownership records, baseline and budget; no reviewer, suite or fix starts until the barrier resolves; report the block and resume through the same recovery gates.
-- **Recovery:** [Phase recovery and resume](../independent-review/references/checkout-state.md#phase-recovery-and-resume) governs suites, attempts and retries.
+- **Recovery:** For `blocked: ownership comparison unavailable`, resume the pending round by its [ownership check](references/document-review.md#ownership-check). [Phase recovery and resume](../independent-review/references/checkout-state.md#phase-recovery-and-resume) governs suites, attempts and retries.
 - **Checkout changed:** pause retries; with the write and its diff preserved, adjudicate within authority. A reviewer write to task state or a moved HEAD invalidates the attempt; a demonstrably unrelated scratch write with state and coverage intact is recorded without spending; never fold a reviewer's edit into a fix commit or reset unrelated work; unresolved ownership blocks.
 - **Budget:** any other invalid attempt spends the round's budget, an initial attempt plus one retry with the same assignment, never reset by reconciliation; a second invalid attempt blocks.
 
