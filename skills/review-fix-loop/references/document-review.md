@@ -12,7 +12,7 @@ Each attempt reviews the [pinned documents](../../independent-review/references/
 
 ## Ownership check
 
-During a suite or reviewer call, settle demonstrated producer writes through existing `checkout changed` recovery first. Preserve unexplained changes for clarification before charging an attempt. Only external changes reach the ownership decision below. An external merge with unchanged owned paths preserves the pinned review and budget. Keep the evidence of origin and disposition in the round record, including complete producer records when used to rule out a write.
+Return demonstrated suite or reviewer writes as `checkout changed` for existing write recovery. Preserve unexplained changes for clarification before charging an attempt. Only external changes reach the ownership decision below. An external merge with unchanged owned paths preserves the pinned review and budget. Keep the evidence of origin and disposition in the round record, including complete producer records when used to rule out a write.
 
 Before launch, after a suite or reviewer stops (once per shared dual phase), on continuation, before fixing and at finishing, run in the docs checkout and keep the command and exit in the round's record:
 
