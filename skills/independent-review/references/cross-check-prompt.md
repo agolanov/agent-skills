@@ -28,7 +28,7 @@ Target: the findings listed below, raised on <the review phase's target: range <
 Requirements, rules and checks
 <the context files' Requirements content, pasted>
 <the context files' Check commands content, pasted: resolved commands with cwd, their last results and commits, pending and merge-candidate checks>
-<when both cross-checks run at once: the line "Another reviewer works in this checkout at the same time: run no complete test suite, and report a check that fails in a way a concurrent run could explain as such, not as a defect."; omitted when this cross-check carries an explicitly assigned complete-check obligation, which runs it alone>
+<when both cross-checks run at once: the line "Another reviewer works in this checkout at the same time: run no complete test suite, and report a check that fails in a way a concurrent run could explain as such, not as a defect."; omitted for a serialized or lone call>
 
 Findings to verify
 <source ID>: <the finding verbatim from the raiser's answer>
