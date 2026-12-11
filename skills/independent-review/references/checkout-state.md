@@ -25,7 +25,7 @@ git -C "$checkout" diff --cached --binary --no-ext-diff --no-textconv >"$evidenc
 
 On native Windows run the same four in PowerShell 7.4 or later (earlier versions decode native output as text, so their boundary is unavailable) with the resolved `git` application, `$ErrorActionPreference = 'Stop'`, `$PSNativeCommandUseErrorActionPreference = $false`, the four variables removed from `Env:`, direct `>`/`2>` redirection (byte-preserving from 7.4) and `$LASTEXITCODE` written to each `.exit` file; a launch or redirection exception is unavailable evidence. Another shell uses its own byte-preserving file and process APIs; an unsupported shell stays explicit, and no runtime is installed for this.
 
-At entry and continuation also record `git rev-parse --show-toplevel`, the branch (`symbolic-ref --quiet --short HEAD`, or the caller's expected detached state) and HEAD, and check them against the task identity; a mismatch blocks until reconciled.
+At entry and continuation also record `git rev-parse --show-toplevel`, the branch (`symbolic-ref --quiet --short HEAD`, or the caller's expected detached state) and HEAD, and check them against the task identity; a mismatch blocks until reconciled. For the live checkout of a shared-docs review, compare top level and branch, and route HEAD movement through the [ownership check](../../review-fix-loop/references/document-review.md#ownership-check), also on continuation.
 
 Compare before and after stdout as bytes (`cmp`, `fc.exe /b`), keeping each comparison's exit: 0 equal, 1 different, other unavailable. Any difference, status-only included, is inspected and disposed of. A parallel review uses one shared before/after set. Report **unchanged recorded Git evidence**, never proof that all bytes stayed unchanged.
 

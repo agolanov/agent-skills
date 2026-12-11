@@ -12,7 +12,7 @@ Each attempt reviews the [pinned documents](../../independent-review/references/
 
 ## Ownership check
 
-After confirmed shutdown, inspect changes in the shared checkout. A parallel edit or merge with unchanged owned paths preserves an otherwise valid attempt and spends no retry. Route an external change to owned paths through the decision below. Return a demonstrated reviewer write to the usual write recovery, and block on unexplained changes or unavailable evidence. Keep the actual before/after captures and their disposition.
+After a suite or reviewer stops, inspect each difference against the saved boundary. Attribute a parallel change using evidence of the other session’s edit, commit or merge and the paths it changed. An untouched owned set alone does not establish who wrote elsewhere. Preserve reviewer or suite writes and unattributed differences (including untracked files) as `checkout changed` for recovery. For an attributed parallel change, run the ownership comparisons below: unchanged owned paths preserve an otherwise valid review and its retry budget. Keep the captures and their disposition. Accept suite coverage only for matching test inputs.
 
 When each attempt ends (once per shared dual phase), before any fix, and once at finishing, run in the docs checkout and keep the command and exit in the round's record:
 

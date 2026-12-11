@@ -25,7 +25,7 @@ Direct use takes target, preflight and requirements from [Direct use](direct-use
 
 Resolve the checks by the [suite contract](checkout-state.md#resolve-checks-and-bind-suite-evidence), accepting the caller's resolved set. The commands, their results and the remaining obligations reach the reviewers as data in the context files and cross-check prompts.
 
-For a document review, the dual controller applies the caller’s [ownership check](../../review-fix-loop/references/document-review.md#ownership-check) in the live docs checkout at each review or cross-check phase boundary, before retrying, advancing or returning. Record it once for all attempts sharing that boundary and return a breach or unavailable evidence to the caller immediately.
+For a document review, the dual controller applies the caller’s [ownership check](../../review-fix-loop/references/document-review.md#ownership-check) in the live docs checkout at each suite, review or cross-check phase boundary, before retrying, advancing or returning. Record it once for all attempts sharing that boundary and return a breach or unavailable evidence to the caller immediately.
 
 ## 2. Complete suite
 
@@ -45,9 +45,9 @@ The phase runs both reviewers in parallel inside one shared Git boundary of ever
   ```bash
   # The shared before boundary succeeded; a failed one launches no job.
   # keep_features: the resolved --keep-feature words for Codex (CLI reviewers), usually none.
-  "$reviewer_process" codex --command "$codex_command" --checkout "$tree" --prompt "$codex_dir/prompt.md" \
+  "$reviewer_process" codex --command "$codex_command" --checkout "$task_checkout" --prompt "$codex_dir/prompt.md" \
     --dir "$codex_dir" --model "$codex_model" --effort "$codex_effort" --native yes "${keep_features[@]}" & codex_pid=$!
-  "$reviewer_process" claude --command "$claude_command" --checkout "$tree" --prompt "$claude_dir/prompt.md" \
+  "$reviewer_process" claude --command "$claude_command" --checkout "$task_checkout" --prompt "$claude_dir/prompt.md" \
     --dir "$claude_dir" --model "$claude_model" --effort "$claude_effort" --native yes & claude_pid=$!
   wait "$codex_pid"; wait "$claude_pid"
   # Then the shared after boundary and comparison.
