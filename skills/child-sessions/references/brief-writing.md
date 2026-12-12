@@ -12,3 +12,5 @@ The child starts without the parent's conversation or loaded skills. Write a sel
 - **Status.** Give the absolute output path. Include the [status schema](status-file.md) or require the child to read it at its absolute path. A block includes the question, options and recommendation.
 
 For a silent-exit reopen or explicit checkout resume, keep the original brief and status path and append the exact [continuation instruction](../SKILL.md#recover-a-silent-exit).
+
+Carry the [snapshot](run-contract.md#brief) after launch lines and retain it with the original launch words.

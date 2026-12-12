@@ -45,8 +45,8 @@ Review committed work with a separate reviewer, with or without a fix cycle.
 
 | Skill | Description |
 |-------|-------------|
-| `review-fix-loop` | Review committed work and fix the findings until clean, in the session that did the work. The reviewer is the other system by default, or Codex, Claude or both (`--codex`, `--claude`, `--dual`), in the background or a window (`--reviewer-run`). |
-| `independent-review` | One validated review by a separate reviewer, without fixes. With `--dual`, Codex and Claude review in parallel, cross-check the findings only one raised, and return one severity-ranked list of confirmed findings. |
+| `review-fix-loop` | Review committed work and fix the findings until clean, in the session that did the work. The reviewer is the other system by default, or Codex, Claude or both (`--reviewer codex`, `--reviewer claude`, `--reviewer codex,claude`), in the background or a window (`--reviewer.run`). |
+| `independent-review` | One validated review by a separate reviewer, without fixes. With `--reviewer codex,claude`, Codex and Claude review in parallel, cross-check the findings only one raised, and return one severity-ranked list of confirmed findings. |
 
 ### Utilities
 
@@ -57,34 +57,24 @@ Standalone helpers: `child-sessions` also runs the child sessions of the task sk
 | `child-sessions` | Run Claude Code or Codex from a brief in a visible herdr/tmux/terminal window, a native subagent or a background CLI process, and wait for its status; holds the run contract and the `--auto` rules the other skills share. |
 | `consolidating-plans` | Consolidate over-atomized implementation plans into larger dispatch units for subagent execution. |
 
-## Run places and autonomous mode
+## Agoflow
 
-Every skill except `child-sessions`, the engine the others launch through, takes `--run <place>`, which says where its worker runs; the second table below lists the places each skill accepts:
+[Agoflow](skills/child-sessions/references/agoflow.md) is the shared settings and profile system for all eleven skills. Optional settings live in `~/.agents/agoflow.yaml` and `<project>/.agents/agoflow.yaml` in the current checkout. Only user settings or direct instructions can specify an executable. Create a commented example with either standalone action below. Existing files are preserved.
 
-| Place | Where |
-|-------|-------|
-| `inline` | the current session does the work itself |
-| `subagent` | a native subagent of the current session's host, always of the same system |
-| `background` | a separate non-interactive `claude` or `codex` CLI process, not visible |
-| `window` | a visible interactive session through `child-sessions` (herdr, else tmux, else the native terminal) |
+```text
+$delivering-task --init
+$delivering-task --init project
+$delivering-task --help reviewer
+$delivering-task --profiles
+$delivering-task --show-profile quality
+$delivering-task plan.md --profile max --dry-run --verbose
+$delivering-task plan.md --implementer codex --codex.command codex-avc
+$delivering-spec-stages spec.md --orchestrator.run background --refine.reviewer claude --deliver.reviewer codex,claude
+```
 
-Each skill picks its default: a window where the worker talks to the user or works long, otherwise no window.
+**Scope changed.** `--agent` selects eligible workers only. **Run, model and effort are now global** across compatible roles, reviewers and consultants included. Use `--implementer.run background` for one role or `--run background` for all compatible participants. See [migration examples](skills/child-sessions/references/agoflow.md#migration). Use `--no-profile` to bypass both files on a fresh invocation.
 
-| Skill | `--run` places | Default | Other values |
-|-------|----------------|---------|--------------|
-| `planning-task-docs`, `splitting-spec-into-stages` | the planner, the splitter | `window`, also under `--auto`, for watching | `inline`, `subagent`, `background` |
-| `refining-task-docs` | the refiner, which owns the review loop and fixes | `window` | `inline`, `subagent`, `background` |
-| `delivering-task` | the implementer of each task | `window` | `inline`, `subagent`, `background`; with several documents these run the tasks one at a time in queue order, and `--parallel` applies to `window` only |
-| `review-fix-loop` | the loop owner, which fixes | `inline`: the session that did the work fixes it | `subagent`, `background`, `window` |
-| `independent-review`; the reviewer of any skill (`--reviewer-run`) | the reviewer | `background` | `window`; `inline` is refused, since reviewing one's own work is not independent, and `subagent`, since a native subagent has no native review command |
-| `dual-consult` | the two consultants, one Claude and one Codex | `background` | `window` |
-| `consolidating-plans` | the skill itself | `inline` | `subagent`, `background`, `window` |
-| `delivering-spec-stages` | the orchestrator itself | `inline`; nested skills run as phase agents while the orchestrator waits | `background`, `window` |
-| `delivering-task-follow-ups` | the fixer, which fixes the batch and runs the chain for the findings that become tasks | `inline`; chain skills run as phase agents while the orchestrator waits | `background`, `window` |
-
-A skill that launches a reviewer takes `--reviewer-run background|window` for it (default `background`), with `--reviewer-model` and `--reviewer-effort`. `delivering-task`, `refining-task-docs`, `delivering-spec-stages` and `delivering-task-follow-ups` also take `--reviewer-agent claude|codex` or `--reviewer-dual` (Codex and Claude together) to choose the reviewer's system; by default it is the system opposite to the worker's. `review-fix-loop` and `independent-review` keep `--claude`, `--codex` and `--dual`. The user's words set places as keys do ("run the plan without a window", "let Codex review it in a window").
-
-`--auto`, given to the first session, runs the whole chain without the user: every child sends its questions to its parent, a parent answers what its own task, its documents or the skill's recommended option settle, and the rest goes up to the first session, which decides. The user is asked only when the first session is unsure what to build, or when an action is hard to undo (deleting unmerged work, discarding uncommitted changes or untracked or ignored files, pushing). The final report lists every decision taken without the user. The rules are in [auto.md](skills/child-sessions/references/auto.md).
+`--auto` routes eligible questions through [autonomous mode](skills/child-sessions/references/auto.md). Use `--no-auto` to disable it. Settings grant no additional permissions. Project-enabled autonomy is announced before work and in previews.
 
 ## Installation
 
@@ -94,10 +84,10 @@ Install all skills:
 npx skills add agolanov/agent-skills
 ```
 
-Install a single skill:
+Direct and inline calls also require child-sessions and independent-review for shared settings. Install them alongside the chosen skill. For example, for consolidation use
 
 ```sh
-npx skills add agolanov/agent-skills --skill consolidating-plans
+npx skills add agolanov/agent-skills --skill consolidating-plans child-sessions independent-review
 ```
 
 After upgrading, remove installed skill directories that the Skills tables above no longer list.
@@ -129,18 +119,16 @@ In Codex, invoke a skill with `$`; in Claude Code, use `/`. For example:
 
 ```text
 $review-fix-loop
-$review-fix-loop --claude --reviewer-effort xhigh
-$review-fix-loop --dual
-$review-fix-loop --reviewer-run window
+$review-fix-loop --reviewer claude --reviewer.effort xhigh
+$review-fix-loop --reviewer codex,claude
+$review-fix-loop --reviewer.run window
 $independent-review
-$independent-review --dual
+$independent-review --reviewer codex,claude
 ```
 
 The independent reviewer reviews; the implementing session decides findings and fixes them. The cycle commits task state and fixes per round on the task branch; the user squashes afterwards. See [review-fix-loop](skills/review-fix-loop/SKILL.md) for the cycle, skill composition, scope and completion rules, and the [review wrapper](skills/independent-review/references/review-wrapper.md) of `independent-review` for what the reviewer receives: the reviewer runs its system's native review tool (Codex `codex review`, Claude `/code-review`), and the session derives the verdict from its report.
 
-[Launch settings](skills/independent-review/references/launch-settings.md) defines the automatic model/effort defaults for every launched agent role (planner, refiner and reviewer: latest available Opus for Claude, latest available Sol for Codex, effort `high`; implementer: the same models with effort `high` or `xhigh`, chosen per task; solo implementer, the implementer in `solo` implementation mode: latest available Sonnet for Claude, latest available Sol for Codex, effort `medium` or `high`) and independent per-field overrides; the value `cli-default` opts a field out to the CLI's configured default. `refining-task-docs` and `delivering-task` also accept `--reviewer-run`, `--reviewer-model`, `--reviewer-effort`, `--reviewer-agent` and `--reviewer-dual` for the reviewer of their cross review. Native mode requires controls and runtime evidence for both settings; it never silently switches to CLI.
-
-Without `--codex`, `--claude` or `--dual`, `review-fix-loop` and `independent-review` choose the system opposite to the current session's as the reviewer, Codex for Claude Code and Claude for Codex, and run it in the background. `--reviewer-model` and `--reviewer-effort` set the reviewer of `review-fix-loop`; its `--model` and `--effort` belong to the loop owner. The cycle requires `independent-review`, and a window reviewer also `child-sessions`. A missing dependency is reported and stops the cycle before review or fixes; the cycle does not install skills automatically.
+[Launch settings](skills/independent-review/references/launch-settings.md) defines work categories, discovery and evidence. Review defaults to the system opposite the checked worker or direct caller in the background. Use `--reviewer.run window` for a shared review window placement and `--reviewer.claude.effort medium` to change only Claude review. Missing dependencies stop the workflow.
 
 ## License
 

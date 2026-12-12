@@ -32,3 +32,5 @@ Header: `# spec: <absolute spec path>`. Then one line per stage in number order:
 - `stopped by the user`: the user stopped the run at this stage.
 
 The state file is never committed: it is the run's only record, and the final report carries the table.
+
+After the stage rows keep the [snapshot](../../child-sessions/references/run-contract.md#brief) with stage state, including pending rules for later stages. Reuse it across phase calls. Recover resumed workers from their original briefs. A new stage run still derives progress from Git.

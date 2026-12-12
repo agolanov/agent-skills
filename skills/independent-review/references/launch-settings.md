@@ -1,6 +1,6 @@
 # Launch Settings
 
-Settings configure a launched agent for the work it is given, not the session that launches it; the CLI's configured defaults and the launching session's own model are no substitute. One table serves every child actually started and every nested agent. Accept `--model MODEL`, `--effort LEVEL` and equivalent prose independently.
+Use [Agoflow](../../child-sessions/references/agoflow.md) for all launches. The work row supplies ordinary model and effort independently.
 
 ## Roles
 
@@ -19,10 +19,17 @@ Role names other skills use map to rows:
 - `planner`, `refiner`, `splitter`: the planning row (Opus / Sol `high`). The `consolidating-plans` worker keeps role `planner` but takes the Sonnet / Terra `high` row.
 - `implementer` and `solo implementer` (one rule for both), the `review-fix-loop` loop owner outside `inline`, `follow-ups fixer`: the row of the most demanding step of the work they are given ([Effort by task](#effort-by-task)). Adjudicating review findings is fixing work, not a consequential acceptance.
 - `orchestrator` (`delivering-spec-stages` outside `inline`) and the orchestrators' phase agents: Opus / Sol `high`; Accept is a consequential acceptance.
-- `reviewer` (`independent-review` in `background` and `window`, both reviewers of `--dual` in both phases): the review row.
+- `reviewer` (`independent-review` in `background` and `window`, both reviewers of a dual assignment in both phases): the review row.
 - The follow-ups researcher: the research row.
 
-Fable (Claude) and Astra (Codex) are chosen automatically only by the research row; elsewhere they are allowed explicitly.
+| Category | Claude | Codex |
+|---|---|---|
+| light | Haiku | Luna |
+| standard | Sonnet | Terra |
+| advanced | Opus | Sol |
+| premium | Fable | Astra |
+
+The rows above name pristine families. Take the work category first (review is advanced, research and consultation premium). Only a winning built-in quality floor raises it to at least advanced. Fast chooses standard, max premium. Apply the effective models.SYSTEM.CATEGORY mapping even to inherited categories, then discover versions. Literal family and concrete overrides bypass the floor and category mapping.
 
 ## Effort by task
 
@@ -30,17 +37,17 @@ The session that launches the agent, or resolves the policy for it, picks the ro
 
 ## Precedence
 
-For each field (model, effort) separately: the current explicit value; else the recorded value when continuing the same run (reopen, retry, `--resume`, the same review loop); else the row's value. An explicit value for one field leaves the other on its own precedence. A resume keeps the resolved pair.
+Use [profile precedence](../../child-sessions/references/agoflow.md#profiles-and-resolution) separately per field. Reopen, retry, resume and subsequent rounds keep the recorded pair and pending rules. Only a new user instruction allowed by the continuation rules can change them.
 
 A caller that resolved values from this policy for the agent it launches through another skill passes them as policy values, not explicit overrides: the receiving skill records them with source `policy` and does not resolve them again.
 
 ## CLI-defaults opt-out
 
-`cli-default` for a model or effort (`--model`, `--effort`, `--reviewer-model`, `--reviewer-effort`), or prose such as "use the CLI's default model", opts that field out on every launch path, the reviewer's included: the launch omits that field's flag or override, the record says `cli-default`, and nothing is compared for it. The other field keeps its own precedence and is passed explicitly.
+`cli-default` for a model or effort (`--model`, `--effort`, `--reviewer.model`, `--reviewer.effort`), or prose such as "use the CLI's default model", opts that field out on every launch path, the reviewer's included: the launch omits that field's flag or override, the record says `cli-default`, and nothing is compared for it. The other field keeps its own precedence and is passed explicitly.
 
 ## Resolution
 
-Resolve the newest version of the row's family that the account can use, by the launch method: for a CLI child (`window`, `background`), Codex app-server `model/list` and Claude's model picker, account information and official model documentation; for a `subagent`, the native tool's model options (a CLI catalog does not establish native availability, and an alias can resolve to an older version). A higher version of another family does not qualify, and the model belongs to the launched system. Check that the pair is supported for that model; effort `low` is refused for a Claude reviewer, whose `/code-review` level is its effort ([review wrapper](review-wrapper.md#carrying-the-wrapper)). An unresolved or unsupported pair stops before launch, reported, never guessed or coerced. Pass both values explicitly, `high` included.
+After [Agoflow](../../child-sessions/references/agoflow.md#profiles-and-resolution) filters structurally incompatible broad preferences per target, validate every identifier from every source against the available models before launch. Never pass an option as a model. Keep concrete IDs literal. For a family resolve the newest version that the account can use, by the launch method: for a CLI child (`window`, `background`), the selected executable for account-specific discovery including Codex app-server `model/list` and Claude's model picker, account information and official model documentation; for a `subagent`, the native tool's model options (a CLI catalog does not establish native availability, and an alias can resolve to an older version). A higher version of another family does not qualify, and the model belongs to the launched system. Check that the pair is supported for that model; after [Assignment](../SKILL.md#assignment) applies broad fallback, effort `low` is refused for a Claude reviewer, whose `/code-review` level is its effort ([review wrapper](review-wrapper.md#carrying-the-wrapper)). An unresolved or unsupported pair stops before launch, reported, never guessed or coerced. Pass both values explicitly, `high` included.
 
 ## Record
 
@@ -56,7 +63,9 @@ The `effort step:` clause appears only when [Effort by task](#effort-by-task) ch
 Reviewer settings: <reviewer policy | model <M> (explicit) and/or effort <E> (explicit), the rest by reviewer policy>
 ```
 
-The child passes explicit reviewer values to `review-fix-loop` as `--reviewer-model`/`--reviewer-effort`, none with `reviewer policy`. Before opening, the root checks that an explicit reviewer model belongs to the reviewer system of the brief's `Reviewer agent:` line and that the pair is supported; a mismatch stops before any window. The reviewer's own records are independent-review's `Assignment:` and `Settings evidence:` lines.
+Record only common reviewer fields on Reviewer settings. Forward the snapshot to review-fix-loop with scoped keys including `reviewer.model` and `reviewer.effort`. System-specific values stay in Pending until resolved, even with reviewer policy. Before opening, check each reviewer separately after mapping categories to concrete models for that system. Verify the actual pair for each. Never validate dual as a system or a category as an identifier. Keep Assignment and Settings evidence separate.
+
+For evidence and Child settings check only, encode winning profile overrides (including category overrides and the quality floor) as explicit, automatic selections as policy and omitted CLI fields as cli-default. Keep actual sources in Origins. These labels never change precedence or eligibility.
 
 ## Child settings check
 
@@ -70,7 +79,7 @@ The settings evidence of every launched child. It is read after the launch, from
 
 ## Typed settings fields
 
-The fields the targeted lookup reads. Records live under `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/<project dir>/<session id>.jsonl` and `${CODEX_HOME:-$HOME/.codex}/sessions/**/rollout-*-<id>.jsonl` (on PowerShell, the same locations through `$env:CLAUDE_CONFIG_DIR`/`$env:CODEX_HOME` or `$HOME`, with `Join-Path`).
+The fields the targeted lookup reads. Resolve paths in the selected executable’s account environment. If the bound record cannot be located, report unverified. Default records live under `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/<project dir>/<session id>.jsonl` and `${CODEX_HOME:-$HOME/.codex}/sessions/**/rollout-*-<id>.jsonl` (on PowerShell, the same locations through `$env:CLAUDE_CONFIG_DIR`/`$env:CODEX_HOME` or `$HOME`, with `Join-Path`).
 
 | Record | Model | Effort |
 | --- | --- | --- |
@@ -88,14 +97,14 @@ Every concrete value of the bound records counts: one conflicting value is a mis
 
 Every role keeps its row in every place of the [run contract](../../child-sessions/references/run-contract.md#places):
 
-- **`inline`:** the worker is the current session. No settings are resolved; explicit `--model`/`--effort` for it are refused before anything starts, except in the orchestrators, where they set the implementer.
+- **`inline`:** the worker is the current session. Keep the host pair. Report broad skips and refuse targeted changes.
 - **`window`:** `open` passes the pair; reviewers use the [reviewer window arguments](window-reviewers.md). Other Claude CLI workers also get the run contract's lean launch words ([Launch and wait](../../child-sessions/references/run-contract.md#launch-and-wait)).
 - **`subagent`:** set both fields with the native tool's controls (Claude's agent tool `model` and `effort`; Codex `model`, `reasoning_effort` and `fork_turns: "none"`); an opted-out field stays unset. A pair the place cannot select is refused before launch, naming the place and the pair.
 - **`background`:** the pair as CLI flags (run contract [Launch and wait](../../child-sessions/references/run-contract.md#launch-and-wait)).
 
 ## Nested agents
 
-Every nested spawn sets both fields, unless the user opted a field out: on Claude's agent tool `model` and `effort`, on Codex `model`, `reasoning_effort` and `fork_turns: "none"`. The dispatcher's brief carries the applicable rows and that rule on one line, in the run contract's brief, every skill's brief template and the orchestrators' phase briefs:
+Apply the snapshot to eligible nested roles before filling the work rows and pass effective mappings with the rows. Internal coordination retains its required method. Every nested spawn sets both fields, unless the user opted a field out: on Claude's agent tool `model` and `effort`, on Codex `model`, `reasoning_effort` and `fork_turns: "none"`. The dispatcher's brief carries the applicable rows and that rule on one line, in the run contract's brief, every skill's brief template and the orchestrators' phase briefs:
 
 ```text
 Nested agents: set model and effort on every agent you start (Claude Agent tool: model, effort; Codex: model, reasoning_effort, fork_turns "none"), by these rows: <rows of the Roles table, each as "<work>: <Claude>/<Codex> <effort>">

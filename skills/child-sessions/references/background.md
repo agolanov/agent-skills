@@ -22,3 +22,5 @@ On each rung 1 wake, including user input, run the background helper's `wait --r
 | 2 or 3 | Process or timestamp evidence is unavailable (2) or recording is incomplete (3). Preserve diagnostics and stop. |
 
 If the host unexpectedly backgrounds the foreground wait, settle its retained handle and report the failure. Start no competing waiter or producer. When relying on the marker, report that the outer host exit notification was not independently awaited. The marker grants no process cleanup authority.
+
+Use the [recorded executable and daemon](run-contract.md#launch-command) unchanged through resume. Bind observed settings to that account and session, naming unverified fields.

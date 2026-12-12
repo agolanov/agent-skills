@@ -1,6 +1,6 @@
 # Direct Use
 
-1. **Settings keys.** Without `--dual`, `--model` and `--effort` set the reviewer, and a per-reviewer key asks whether `--dual` was meant. With `--dual` they apply by [dual review](dual.md#1-settings-and-target) step 1.
+1. **Settings.** Apply [Assignment](../SKILL.md#assignment), for example `--reviewer codex,claude --claude.effort medium`. Keep the resolved snapshot.
 2. **Target.** The given range `X..Y` or commit `C` (`C^..C`), else `$(git merge-base <default branch> HEAD)..HEAD`, full SHAs, always the range form of the [wrapper](review-wrapper.md#target). An empty range, a checkout on the default branch without a target, or a target that does not resolve asks for the target.
 3. **Uncommitted changes.** Run the [direct-use preflight](checkout-state.md#direct-use-preflight) before any suite or launch. Uncommitted paths raise no question: the committed state is reviewed and those paths are listed as not reviewed.
 4. **Requirements and kind.** The documents or text the user names, else the project rules and commit messages as the only sources. The final-pass kind: complete target, security line, `Prior findings` and `Candidates` `None`; the session applies the [suite contract](checkout-state.md#resolve-checks-and-bind-suite-evidence) before launch.

@@ -5,13 +5,15 @@ description: Use when the user explicitly asks to consolidate an implementation 
 
 # Consolidating Plans
 
-`consolidating-plans <plan> [--run inline|subagent|background|window] [--model M|cli-default] [--effort E|cli-default] [--auto]`
+Follow [Agoflow](../child-sessions/references/agoflow.md#entry) before preflight for `--init [project]`, inspection (`--help [ROLE]`, `--profiles`, `--show-profile NAME`, `--dry-run`) and settings (`--profile NAME`, `--no-profile` or inherited).
+
+`consolidating-plans <plan> [--planner.run inline|subagent|background|window] [--planner.effort high]`
 
 ## Overview
 
 Plans written task-by-task are often over-atomized: every tiny task costs a full subagent dispatch plus a review gate. This skill is a manual post-pass over a written plan: merge adjacent tasks into larger dispatch units — one group = one implementer subagent = one review gate — while preserving every test cycle and checkbox step.
 
-`--run` places the skill. By default (`inline`) the current session consolidates the plan, and `--model` and `--effort` are refused before anything starts: the worker is this session. `subagent`, `background` or `window` move the whole skill to a child ([Run elsewhere](#run-elsewhere)).
+Use plan/planner, ordinary work row, inline by default. For another place follow [Run elsewhere](#run-elsewhere).
 
 Under `--auto` read child-sessions' [auto.md](../child-sessions/references/auto.md): every question below that would go to the user is routed by its Deciding, every brief this skill writes says `Auto: yes`, and the report lists `## Decisions`.
 
@@ -24,12 +26,12 @@ Under `--auto` read child-sessions' [auto.md](../child-sessions/references/auto.
 
 ## Run elsewhere
 
-Under `--run subagent`, `background` or `window` this session is a thin launcher (run contract [Places](../child-sessions/references/run-contract.md#places)) and performs none of the Process steps: a child of this session's system performs this skill `inline`, and this session writes its brief, launches it, waits, relays its questions and reports its result. A `--run` value other than the four places stops before anything starts.
+When the resolved planner place is `subagent`, `background` or `window` this session is a thin launcher (run contract [Places](../child-sessions/references/run-contract.md#places)) and performs none of the Process steps: the chosen child performs this skill `inline`, and this session writes its brief, launches it, waits, relays its questions and reports its result. A `--planner.run` value other than the four places stops before anything starts.
 
 Follow child-sessions' [Thin launchers](../child-sessions/references/run-contract.md#thin-launchers) with these local parameters.
 
 - **Inputs and refusals.** Locate the plan as Process step 1 does: the path the user gave, else ask; under `--auto`, route the question by [auto.md](../child-sessions/references/auto.md#deciding). The checkout is its `<repo>`, or the plan's directory when it lies outside any Git repository. Refuse a Codex `background` child for a plan outside any Git repository before launch, naming the combination: `codex exec` does not run there with the run contract's arguments.
-- **Worker and arguments.** Role `planner`; consume `--run`, `--model` and `--effort`. `Arguments:` holds the plan's absolute path and every other key as given. `Checkout:` is the checkout resolved above.
+- **Worker and arguments.** Preserve the planner snapshot, absolute plan argument and resolved checkout.
 - **Name.** `consolidate-<slug>`, where `<slug>` is the plan's file stem, with every character outside `[A-Za-z0-9_-]` replaced by `-`.
 - **Authority.** The commit of the plan alone that Process step 1 makes, and the rewrite of the plan in place after the user's approval (under `--auto`, the approval [auto.md](../child-sessions/references/auto.md#deciding) routes), nothing more.
 - **Questions and result.** Process steps 2, 3 and 5's questions (a clarification, the re-run question and the preview approval) follow the shared window/blocked routing; blocked Questions include the preview table with the question, options and recommendation. The child writes `STATUS: done` once it has reported, or `STATUS: failed` with the reason when it stopped, and its Report under `## Report` after the status contract's sections. Report that `## Report` as this skill's report (after `failed`, the failure and what the status lists), with the shared launch evidence.

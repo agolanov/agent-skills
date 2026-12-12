@@ -5,13 +5,15 @@ description: Coordinates a separate Claude Code or Codex session when a task nee
 
 # Child Sessions
 
-The caller sets the task, permissions and completion checks. The child gets a brief and writes its result to a status file.
+Follow [Agoflow](references/agoflow.md#entry) before preflight for `--init [project]`, inspection (`--help [ROLE]`, `--profiles`, `--show-profile NAME`, `--dry-run`) and settings (`--profile NAME`, `--no-profile` or inherited).
 
-For Codex window and background launches, `--codex-daemon off|auto` defaults to `off`, which adds `--no-daemon`. Use `--codex-daemon auto` to leave the choice to Codex. Pass the selected mode to `open` or background `run` on each start, reopen and resume.
+Inherit the caller’s phase, role, supported methods, brief, checkout, permissions and completion checks. The child writes its result to a status file.
+
+Codex CLI through `open` or `run` takes `--codex.daemon off|auto` at entry. Translate at the [helper boundary](references/run-contract.md#launch-command) on every start, reopen and resume.
 
 ## Run places
 
-For a window, follow this file. For a native subagent or background CLI, follow the [run contract](references/run-contract.md#launch-and-wait). All three share its [place selection](references/run-contract.md#places), [brief fields](references/run-contract.md#brief), [permissions](references/run-contract.md#permissions) and [refusals](references/run-contract.md#refused-combinations). If the caller chose no system, pass its own system as `--agent`.
+For a window, follow this file. For a native subagent or background CLI, follow the [run contract](references/run-contract.md#launch-and-wait). All three share its [place selection](references/run-contract.md#places), [brief fields](references/run-contract.md#brief), [permissions](references/run-contract.md#permissions) and [refusals](references/run-contract.md#refused-combinations). For a bare worker request without a system choice use the caller’s system. When adapting an already supplied CLI brief keep omitted settings at CLI defaults unless a scoped setting applies.
 
 Under `--auto`, put `Auto: yes` in the brief. The child asks nobody directly. Route questions through [Deciding](references/auto.md#deciding).
 
@@ -19,7 +21,7 @@ Under `--auto`, put `Auto: yes` in the brief. The child asks nobody directly. Ro
 
 1. Resolve the installed skill's absolute path. Use its [native entrypoint](references/platform-runtime.md): `scripts/child-session` on POSIX (including WSL), or `scripts/child-session.ps1` through `Invoke-ChildSessionDispatch` on native Windows. Keep that invocation for the run. MSYS/Cygwin is unsupported.
 2. Call `runtime-dir`. Under that private directory, outside monitored repositories, write the [brief](references/brief-writing.md) and choose an absent absolute [status path](references/status-file.md). Choose a unique name matching `[A-Za-z0-9_-]+`.
-3. Build `open_args` as `--agent <system> [options] -- <name> <absolute checkout> <absolute brief>`, one literal word per element. Pass the caller's model, effort and [launch settings](references/run-contract.md#launch-and-wait), with one `--cli-arg WORD` per extra word. Omitted model and effort use CLI defaults.
+3. Build `open_args` as `--agent <system[:command]> [options] -- <name> <absolute checkout> <absolute brief>`, one literal word per element. Pass the caller's model, effort and [launch settings](references/run-contract.md#launch-and-wait), with one `--cli-arg WORD` per extra word. Omitted model and effort use CLI defaults.
 4. For each open, reopen or resume, submit the following sequence in **one shell tool call**. Honor any caller check at the step it guards. Keep the output and exit code. If the tool yields, collect the same call. On native Windows use the [PowerShell sequence](references/platform-runtime.md#native-windows-invocation).
 
    ```bash

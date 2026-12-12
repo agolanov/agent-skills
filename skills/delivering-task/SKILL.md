@@ -5,13 +5,18 @@ description: Takes one or more task documents (a plan, a spec with one plan, a t
 
 # Delivering Task
 
-`delivering-task <document | directory>... [--no-merge] [--checkout worktree|branch|main] [--parallel N] [--independent] [--run window|inline|subagent|background] [--agent <claude|codex>[:<command>]] [--impl solo|subagents|direct] [--model M|cli-default] [--effort E|cli-default] [--reviewer-run background|window] [--reviewer-model M|cli-default] [--reviewer-effort E|cli-default] [--reviewer-agent <claude|codex>[:<command>]] [--reviewer-dual] [--spec S] [--branch B] [--resume] [--auto]`
+Follow [Agoflow](../child-sessions/references/agoflow.md#entry) before preflight for `--init [project]`, inspection (`--help [ROLE]`, `--profiles`, `--show-profile NAME`, `--dry-run`) and settings (`--profile NAME`, `--no-profile` or inherited).
 
-Deliver a document through implementation and review. The worker implements, refines and commits tracked follow-ups. The root checks status and Git evidence, records other follow-ups, and integrates when authorized. `--no-merge` leaves a ready branch. A refusal or failed Execute preserves the reported artifacts and ends before integration.
+`delivering-task <document|directory>... [--implementer codex] [--implementer.run window|inline|subagent|background] [--implementer.mode auto|solo|subagents|direct] [--reviewer claude]` uses deliver/implementer and deliver/reviewer.
 
-One document uses the phases below. Several documents or a directory use [Queue](references/queue.md) with one wait holder. Refuse `--spec`, `--branch`, `--resume` and any checkout mode except `worktree` for queue input, and `--independent` for one document, naming the key. `--parallel` applies to queue input. Checkout defaults to a worktree. The worker place defaults to `window`.
+The worker implements, reviews and commits tracked follow-ups. The root verifies the result, records other follow-ups and integrates only on success. Preserve artifacts on failure.
 
-For every clean/path or continuation gate use [direct-use checkout evidence](../independent-review/references/checkout-state.md#direct-use-preflight), with actual Git exits, process-local `GIT_OPTIONAL_LOCKS=0` and raw outputs. Require successful commands and empty status/diffs for clean gates. Compare exact repository-relative NUL-delimited paths including both rename paths. Unavailable evidence stops the dependent action. Stage and commit owned paths only.
+- **One document.** Default to window and worktree. Allow branch or main checkout, spec for a plan, branch override only for a task branch and resume with the recorded checkout.
+- **Several documents or a directory.** Use [Queue](references/queue.md) with one wait holder. Require worktree and reject per-document spec, branch and resume.
+
+Report merge intent separately from authority. A direct delivery request authorizes ordinary integration unless withheld. Delegates need the caller’s authority. Check before integration or starting on main. Disabled merge from any source leaves a ready branch and rules out main.
+
+For Git checks and continuations, including in child briefs, follow the [checkout evidence and path rules](../independent-review/references/checkout-state.md#direct-use-preflight). Stage and commit only owned paths.
 
 With `--auto`, apply [Deciding](../child-sessions/references/auto.md#deciding) to questions, set `Auto: yes` in the brief and include `## Decisions` in the report.
 

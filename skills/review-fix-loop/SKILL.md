@@ -1,25 +1,17 @@
 ---
 name: review-fix-loop
-description: Runs a review/fix cycle over committed task work, the session that did the work fixing what an independent reviewer finds; the reviewer is the other system by default, or Codex, Claude or both under `--codex`, `--claude` or `--dual`. Use when work should be reviewed and fixed until clean; for a one-off review without fixes, use independent-review.
+description: Applies when committed task work needs independent review and fixes by the session responsible for it.
 ---
 
 # Review Fix Loop
 
-```text
-review-fix-loop [--codex[=<command>] | --claude[=<command>] | --dual] [--run inline|subagent|background|window]
-                [--model M] [--effort E] [--reviewer-run background|window] [--reviewer-model M] [--reviewer-effort E] [--auto]
-```
+Follow [Agoflow](../child-sessions/references/agoflow.md#entry) before preflight for `--init [project]`, inspection (`--help [ROLE]`, `--profiles`, `--show-profile NAME`, `--dry-run`) and settings (`--profile NAME`, `--no-profile` or inherited).
 
-The session that did the work owns the loop. An independent reviewer checks the committed target. The user's words count as keys.
+`review-fix-loop [--fixer.run inline|subagent|background|window] [--fixer.model MODEL] [--reviewer codex,claude] [--reviewer.run background|window]`
 
-| Setting | Role and default |
-| --- | --- |
-| `--run` | Loop owner: `inline` (this session). For `subagent`, `background` or `window`, follow [Run elsewhere](references/run-elsewhere.md) before starting the loop. Reject any other value. |
-| `--model`, `--effort` | Non-inline owner: default to its [most demanding step](../independent-review/references/launch-settings.md#effort-by-task). Under `inline` refuse these keys and name the reviewer keys below. |
-| `--reviewer-run` | Reviewer: `background` (default) or `window`. |
-| `--reviewer-model`, `--reviewer-effort` | Reviewer: pass as independent-review's `--model`, `--effort`; default to its reviewer role. |
+For standalone work the fixer owns the loop (inline by default). To resume, use the [existing loop record](references/loop-record.md#resume). For a non-inline fixer follow [Run elsewhere](references/run-elsewhere.md). Nested loops keep their phase and owner, including followup/fixer.
 
-Under `--auto`, follow [auto.md](../child-sessions/references/auto.md) for decisions, briefs and the report. Apply matching skills throughout; style skills must preserve the required records and cross-check report.
+Under `--auto`, follow [auto.md](../child-sessions/references/auto.md) for decisions, briefs and reporting. Preserve required records and cross-check reports when applying style skills.
 
 ## 1. Establish scope and reviewer
 
@@ -30,17 +22,15 @@ Under `--auto`, follow [auto.md](../child-sessions/references/auto.md) for decis
 
 ### Reviewer
 
-Read [independent-review](../independent-review/SKILL.md), using the installed catalog if the sibling is missing. Stop if unavailable. Before starting, apply its [Assignment](../independent-review/SKILL.md#assignment) to the reviewer keys above, passing system keys and launch commands unchanged. For an invalid reviewer place name the supported `--reviewer-run background|window` choices.
+Read [independent-review](../independent-review/SKILL.md) and apply its [Assignment](../independent-review/SKILL.md#assignment) with the scoped snapshot. If the sibling is missing use the installed skill or stop. For both reviewers follow [Dual rounds](references/loop-record.md#dual-rounds).
 
-On resume keep the recorded system and command unless explicitly selected, and the recorded place unless a new `--reviewer-run` is announced and recorded. For an old `subagent` reviewer ask for a supported place. Before continuing an interrupted phase apply [recovery](../independent-review/references/checkout-state.md#phase-recovery-and-resume).
-
-Under `--dual` follow [Dual rounds](references/loop-record.md#dual-rounds) for assignment, round inputs, IDs, cross-check decisions and returns.
+On resume keep the assignment. Revalidate explicit reviewer system or command changes, preserving spent attempts. Once a round starts, keep it single or dual through completion. For a pending dual phase follow [State and resume](../independent-review/references/dual.md#state-and-resume).
 
 **Record.** Keep one [loop record](references/loop-record.md) outside the checkout (reuse an existing task log) with the assignment. The round limit is the explicit one, else twenty completed rounds. Rounds report to the user once, in the final report, by child-sessions' [quiet wait](../child-sessions/SKILL.md#wait).
 
 ### Reviewer settings by target
 
-Every review uses the resolved initial reviewer settings, passed explicitly each round. The user's explicit final-pass settings apply to the final pass and its retries only (per reviewer in a dual loop); later rounds return to the initial settings. A request for one setting on every round is an ordinary explicit setting. Retries and resumes keep the pending round's settings and budget; a running attempt is never replaced on resume. Announce and record each switch.
+Pass the recorded settings each round. Explicit final-pass overrides apply only to that pass and its retries. Announce and record changes per reviewer.
 
 ## 2. Commit the reviewed state
 
@@ -55,7 +45,7 @@ A failed required check blocks dependent work and authorizes no amend, squash or
 
 ## 3. Request independent review
 
-Obtain each attempt from independent-review (`--auto` under `--auto`), passing the review kind, target form and target, and the [context file](../independent-review/references/review-wrapper.md#the-context-file) data: requirements, the full finding ledger with evidence and dispositions, carried candidates, check commands with results. Skip routine full-file readback after writing an attempt's context file. Each round gets a fresh round directory beside the loop record, with a random part (`mktemp -d "<record dir>/round-<n>-XXXXXX"`).
+Obtain each attempt from independent-review (`--auto` under `--auto`), passing the review kind, target form and target, and the [context file](../independent-review/references/review-wrapper.md#the-context-file) data: requirements, one current entry per finding ID with its evidence and actual decision, including rejections, carried candidates, check commands with results. Skip routine full-file readback after writing an attempt's context file. Each round gets a fresh round directory beside the loop record, with a random part (`mktemp -d "<record dir>/round-<n>-XXXXXX"`).
 
 | Review | Target | Added [wrapper line](../independent-review/references/review-wrapper.md#added-lines) |
 | --- | --- | --- |
@@ -77,7 +67,7 @@ Record independent-review’s result for each attempt (`valid`, `invalid: <reaso
 - **Shutdown unconfirmed:** the round stays pending with its ownership records, baseline and budget; no reviewer, suite or fix starts until the barrier resolves; report the block and resume through the same recovery gates.
 - **Recovery:** On `blocked: ownership comparison unavailable`, report that reason and leave the round pending under its [ownership check](references/document-review.md#ownership-check). [Phase recovery and resume](../independent-review/references/checkout-state.md#phase-recovery-and-resume) governs suites, attempts and retries.
 - **Checkout changed:** pause retries; with the write and its diff preserved, adjudicate within authority. A reviewer write to task state or a moved HEAD invalidates the attempt; a demonstrably unrelated scratch write with state and coverage intact is recorded without spending; never fold a reviewer's edit into a fix commit or reset unrelated work; unresolved ownership blocks.
-- **Budget:** any other invalid attempt spends the round's budget, an initial attempt plus one retry with the same assignment, never reset by reconciliation; a second invalid attempt blocks. For files-form tasks, return any ownership interruption first.
+- **Budget:** any other invalid attempt spends the round's budget, an initial attempt plus one retry subject to [Reviewer](#reviewer), never reset by reconciliation; a second invalid attempt blocks. For files-form tasks, return any ownership interruption first.
 
 For a dual round, use the [dual result and budget](references/loop-record.md#dual-rounds). For one system use `R<round>-F<n>` from the round and source ID, keeping the ledger ID of a repeat.
 
@@ -94,7 +84,7 @@ Adjudicate every finding in the record by its normalized severity ([severity map
 
 Fix the round's accepted and minor findings in one commit and apply step 2.3's affected-check gate before committing; a failed check (even PASS text with a nonzero exit) blocks dependent work until resolved within authority. A missing dependency needing broader authority is a reported blocker.
 
-**Fix size.** A fix is the smallest change that closes its finding. Where a finding can be closed either by adding something the requirements do not name (a component, a procedure, a check) or by narrowing or removing a statement, narrow or remove. An in-scope finding of a scoped round concerns the loop's own fix: when the requirements hold without what that fix added, remove or simplify it instead of repairing it, and record that as the finding's fix. When every way to close a finding changes behaviour the requirements name, ask the user, with a recommendation.
+**Fix size.** Identify the requirement and the concrete failure. Use the smallest fix. When a finding concerns an earlier fix, first check whether narrowing or removing that fix still meets the requirement. Record the decision. If every fix would change required behavior, ask the user with a recommendation.
 
 **After the fix commit.** Read whether the final pass has run from the record's round sections, not from the header alone: it has run when a round after the latest `round 1` review (a document review's approved restart is one) has the review kind `final pass` or targets the complete task (a final pass or a disposition round), a launched round counting before its result. When the header disagrees with the sections, correct it to match them by the record's [header updates](references/loop-record.md#header-updates), add `Header corrected: <field> <old> → <new>, from round sections` to the current round section, then choose the row. A resumed record does the same before it decides whether the final pass is pending (step 3) or decides an unstarted scoped round by this table.
 
@@ -112,7 +102,7 @@ A commit mixing a defect fix with minor fixes takes the second row. A rejection 
 
 **Limit.** Every valid result counts as a round, final and disposition passes included; invalid attempts never do. Count completed rounds from the round sections that hold a valid result; when `Completed rounds:` disagrees with that count, correct it and record the correction as after the fix commit, and use the corrected count for the limit and the checkpoint. At the limit (completed rounds reach or exceed it, loop unfinished) a last fix commit is allowed only when the review it requires still fits, or it requires none. When finishing needs one more review, pause at the checkpoint first. When the user stops there, adjudicate every open finding with a reason; an unresolved accepted defect reports `blocked: round limit` with the next action.
 
-**Checkpoint.** Ask how to go on, giving each round's target and verdict in one line, the open findings and the cause the record shows (fixes failing their scoped review, findings rejected round after round, real defects closed per round, minor-only rounds). Offer: more rounds, as many as the user names; more rounds with named reviewer settings; stop with `blocked: round limit`, the record kept for a resume with a higher limit or a stronger loop owner (`--run` with `--model`/`--effort`). Recommend continuing, with a number, when each round closed real defects and the open set shrinks; stopping when fixes keep failing or the same kind of finding keeps being rejected. Record cause, recommendation, answer and new limit; reaching a raised limit brings the checkpoint again.
+**Checkpoint.** Ask how to go on, giving each round's target and verdict in one line, the open findings and the cause the record shows (fixes failing their scoped review, findings rejected round after round, real defects closed per round, minor-only rounds). Offer: more rounds, as many as the user names; more rounds with named reviewer settings; stop with `blocked: round limit`, the record kept for a resume with a higher limit or a stronger loop owner (`--fixer.run` with `--fixer.model`/`--fixer.effort`). Recommend continuing, with a number, when each round closed real defects and the open set shrinks; stopping when fixes keep failing or the same kind of finding keeps being rejected. Record cause, recommendation, answer and new limit; reaching a raised limit brings the checkpoint again.
 
 **Report** one of:
 
@@ -120,7 +110,7 @@ A commit mixing a defect fix with minor fixes takes the second row. A rejection 
 - `clean except disputed`: the same conditions, plus disputed findings with both positions and the fix-or-dismiss question (a disputed finding of the last review counts as closed for a minor-only final commit). A derived `CHANGES` may close here when its only remaining blocking claims are disputed evidence-free repeats, possibly with cross-check repeats, every other finding resolved, deferred or outside-scope and no required review left; keep the `CHANGES` and explain. Deferred minors alone do not qualify.
 - `blocked: <reason>`: exhausted invalid attempts, round limit, failed required checks, missing dependencies, ownership comparison unavailable (pending explicit resume), unresolved edit ownership or unmet completion requirements.
 
-Later task edits invalidate the reviewed result. The report gives rounds, targets and commits, assignment and evidence, checks, all decisions, deferred and disputed findings, outside-scope candidates, under a dual assignment the findings rejected by cross-check with both positions, and under `--auto` the [`## Decisions`](../child-sessions/references/auto.md#decisions). For a range review, offer a squash only when current HEAD equals final HEAD and the recorded own commits form a nonempty chain ending there: verify each commit’s sole parent is the preceding recorded SHA, starting at the pre-loop HEAD. Otherwise omit the command, give the reason and list the loop’s own commits. Document reviews always omit it.
+Later task edits invalidate the reviewed result. The report gives the absolute loop record path, rounds, targets and commits, assignment and evidence, checks, all decisions, deferred and disputed findings, outside-scope candidates, under a dual assignment the findings rejected by cross-check with both positions, and under `--auto` the [`## Decisions`](../child-sessions/references/auto.md#decisions). For a range review, offer a squash only when current HEAD equals final HEAD and the recorded own commits form a nonempty chain ending there: verify each commit’s sole parent is the preceding recorded SHA, starting at the pre-loop HEAD. Otherwise omit the command, give the reason and list the loop’s own commits. Document reviews always omit it.
 
 For an eligible squash, print the command for the user; never run it. Require exclusive use of the recorded checkout during execution. Omit the command with a reason for a detached HEAD, active commit hooks that the plumbing would bypass (inspect the effective hooks configuration, including `core.hooksPath`), or other unmet project commit requirements. The printed command must check the effective hooks and signing requirements again at execution before creating the commit, and use `-S` when signing is required. Omit advice when these requirements cannot be enforced.
 

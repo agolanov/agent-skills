@@ -5,6 +5,10 @@ The one format of the loop record, kept outside the checkout (an existing task l
 ```markdown
 # Review Fix Loop record
 Status: running
+Owner: <fixer system, place, source and session or launch identity>
+Agoflow: <profile and source, phase, role>
+Origins: <sources and skips>
+Pending: <remaining scoped rules and mappings or None>
 Checkout: /absolute/task
 Branch: feature/task
 Squash identity: <absolute Git directory and full symbolic HEAD ref recorded at entry | detached | unavailable>
@@ -22,8 +26,8 @@ Current acceptance: <absolute record; current committed target and inspected dif
 Coverage: <per required item: retained | fresh | pending | failed/unavailable>
 Unavailable coverage: <None | checks/reasons>
 Exclusions: <unrelated files and preserved index/worktree state>
-Assignment: <background|window>/<codex|claude>[ via <command>], model <exact>, effort <exact>; engine native: codex review | native: /code-review <level | none (cli-default)>
-<or> Assignment: dual (<background|window>): codex[ via <command>] <model>/<effort>; claude[ via <command>] <model>/<effort>
+Assignment: <background|window>/<codex|claude>[ via <command>][, Codex window daemon <off|auto>], model <exact>, effort <exact>; engine native: codex review | native: /code-review <level | none (cli-default)>
+<or> Assignment: dual (<background|window>): codex[ via <command>][, window daemon <off|auto>] <model>/<effort>; claude[ via <command>] <model>/<effort>
 Settings evidence: <requested and observed model/effort, the record read, unverified fields; dual: per reviewer>
 Round limit: 20 <or explicit user limit; raised to <n> at a checkpoint>
 Reviewer settings by target: initial settings on every round; <explicit user final-pass settings, if any>
@@ -34,7 +38,7 @@ Pending round: 1; invalid attempts: 0 of 2 <dual: spent attempts per reviewer pe
 Next D: <dual: next free D<n>, starting at 1>
 
 ## Round 1
-Effective reviewer settings: <per system: exact model/effort; dual loop's scoped round: the one reviewer, <system> <model>/<effort>; settings evidence; retained on retry>
+Effective reviewer settings: <per system: exact model/effort; dual loop's scoped round: the one reviewer, <system> <model>/<effort>; settings evidence; retained on retry subject to Reviewer, record any permitted reassignment>
 Target: <review kind: round 1 | final pass | scoped round | disposition round; range <base>..<head> | files <paths> at <head>; added wrapper line: security | none | decisions only>
 Reviewed commit: <full target SHA>
 Context file: <absolute path of the attempt's context.md>
@@ -63,6 +67,12 @@ Decisions/candidates: <disputed both positions and fix-or-dismiss question; mino
 Squash command for the user (not executed): <command per `review-fix-loop` step 5> | none: <reason from step 5; list own commits>
 ```
 
+## Resume
+
+Continue the original record with its scope, [snapshot](../../child-sessions/references/run-contract.md#brief), decisions, pending work and budgets intact. Before replacing the fixer confirm the previous owner has finished. The launcher applies any explicit fixer changes and records the new owner once. The child continues inline.
+
+Check the recorded checkout, branch, related checkout and required task paths against the request and Git. For ranges the recorded base must exist and be an ancestor of the target HEAD. Refuse mismatches or missing inputs before accepting a resume. If discovered during work, report `blocked: unmet completion requirements` with the gap. Apply [recovery](../../independent-review/references/checkout-state.md#phase-recovery-and-resume) for interrupted work, and the normal suite rules for check evidence.
+
 ## Header updates
 
 The header summarizes the round sections and changes with them:
@@ -75,10 +85,10 @@ Each round section's `Target:` names its review kind by the names of the skill's
 
 ## Dual rounds
 
-Resolve both assignments by [dual settings](../../independent-review/references/dual.md#1-settings-and-target). Pass `--reviewer-effort` to both; for `--reviewer-model` ask which reviewer it selects. Prose may set one reviewer's model or effort using `--codex-model`, `--codex-effort`, `--claude-model` or `--claude-effort`.
+Keep the fixer and reviewer assignments with the snapshot for all attempts. Apply [dual settings](../../independent-review/references/dual.md#1-settings-and-target) to both, including common fields and overrides such as `--reviewer.claude.effort medium`.
 
 - **Round 1, final pass and disposition.** Request [dual review](../../independent-review/references/dual.md) with the review kind, target, recorded place and settings, round directory, suite runs/acceptances and pending coverage. Pass the full [ledger input](../../independent-review/references/dual.md#4-matching), carried candidates and `Next D`. The dual review runs the suites and owns its attempt budgets.
 - **Result.** A `report.md` completes the round. Keep its derived verdict and both reviewers' verdicts. Adjudicate confirmed findings, including unrated ones. Carry round 1 report candidates to the final pass; carry final or disposition candidates as prior findings to the first scoped round, or report them to the user. Do not fix a dual report candidate on the loop owner’s evidence alone.
 - **Cross-check decisions.** Keep each rejected finding closed with its raiser, source ID, original claim and verifier evidence. Record a repeat without new evidence as `repeat, unchanged`; append new evidence to a renewed rejection. A confirmation returns to ordinary adjudication.
 - **Scoped round.** Use one reviewer opposite the loop owner, with that reviewer's recorded command, place and settings. Apply ordinary single-attempt, candidate and retry rules. Assign new in-scope findings from `Next D`, recording `raised by <system> <source ID>; no cross-check`. If an older record already has a started scoped dual review (`state.md` exists), finish it as dual.
-- **Interrupted round.** Keep the recorded reason. On `checkout changed`, apply step 4. For files-form tasks the [ownership decision](document-review.md#ownership-check) replaces the moved-HEAD rule. An approved restart begins a full files pass. Stop and terminal review outcomes end the run. Resume only a pending phase under [State and resume](../../independent-review/references/dual.md#state-and-resume). For range-form tasks an unattributable parallel write is invalidating unless demonstrably unrelated scratch.
+- **Interrupted round.** Keep the recorded reason. On `checkout changed`, apply step 4. For files-form tasks the [ownership decision](document-review.md#ownership-check) replaces the moved-HEAD rule. An approved restart begins a full files pass. Stop and terminal review outcomes end the run. Continue a pending dual phase from its [saved state](../../independent-review/references/dual.md#state-and-resume). For range-form tasks an unattributable parallel write is invalidating unless demonstrably unrelated scratch.

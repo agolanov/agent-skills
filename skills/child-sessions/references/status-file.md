@@ -44,3 +44,5 @@ A phase agent handing a worker back to its orchestrator uses a separate format. 
 ## Publication and reading
 
 Publish the complete report atomically, for example by renaming a finished sibling file. The parent reads the exact first line, then the sections its task needs. For `blocked`, read Questions and rename the file to an unused `<file>-blocked-<n>` before sending the answer. The child publishes a fresh report at the original path. The parent never edits a child's report.
+
+For Agoflow runs carry the continuing [snapshot](run-contract.md#brief) in Checks or Report carries. Waiting uses its handoff record.

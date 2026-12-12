@@ -5,25 +5,21 @@ description: Use when findings left in a delivered task's follow-ups files need 
 
 # Delivering Task Follow-ups
 
-`delivering-task-follow-ups <follow-ups file|directory>... [--checkout main|branch|worktree] [--run inline|background|window] [--model M|cli-default] [--effort E|cli-default] [--agent <claude|codex>[:<command>]] [--parallel N] [--impl solo|subagents|direct] [--reviewer-run background|window] [--reviewer-model M|cli-default] [--reviewer-effort E|cli-default] [--reviewer-agent <claude|codex>[:<command>]] [--reviewer-dual] [--language "<free-form language>"] [--auto]`
+Follow [Agoflow](../child-sessions/references/agoflow.md#entry) before preflight for `--init [project]`, inspection (`--help [ROLE]`, `--profiles`, `--show-profile NAME`, `--dry-run`) and settings (`--profile NAME`, `--no-profile` or inherited).
+
+`delivering-task-follow-ups <follow-ups file|directory>... [--followup.checkout main|branch|worktree] [--fixer.run inline|background|window]`
 
 The **fixer**, the session performing this skill, gives every finding one outcome: **fix** (fixed in the batch), **drop** (removed with no change), **brief** (moved into a task brief for the [chain](#chain)) or **keep** (left in its file because the user chose so or a blocker held). The fixes form one **batch**, made by the fixer itself in the **batch checkout** `--checkout` chooses (by default the project checkout on its main branch), with no spec, plan or implementing subagent per finding: the checks run once after all fixes, one commit holds the batch and one `review-fix-loop` reviews it there. Under `branch` the batch's own branch is then merged into main, and under `worktree` it reaches main by the [landing](#landing) a delivered task uses. Use a [researcher](#difficult-findings) when the cause or safe fix remains unclear. A brief of the class Brief goes to `delivering-task` as written; a brief of the class Plan goes through `planning-task-docs` and `refining-task-docs` first. The aim: the run ends with no finding left in the input files other than those kept by the user's choice or a blocker. Further [generations](#next-generation) of the same run settle the findings the run's own review and deliveries leave.
 
-Keys:
+Use followup/fixer inline by default, background or window through [Run elsewhere](#run-elsewhere), never an outer subagent. Keep that fixer through batch review. Research uses a native subagent. Resolve followup/reviewer separately. Global run reaches compatible participants. Carry the snapshot through every generation and apply [workflow constraints](../child-sessions/references/agoflow.md#orchestrator-constraints) before launch or when a target becomes known.
 
-- `--checkout main|branch|worktree` chooses the batch checkout, `main` by default: [Checkout mode](references/checkout-modes.md#checkout-mode).
-- `--run` places the fixer: `inline`, the default, is this session; `background` or `window` moves the whole skill to one child ([Run elsewhere](#run-elsewhere)). Any other value, `subagent` included, stops before anything starts, naming it: the fixer starts subagents and a reviewer, which a subagent cannot hold on every host.
-- `--model` and `--effort` set the fixer. Under `inline` they are refused before anything starts: "the fixer is this session". Elsewhere the launcher consumes them.
-- `--review` (an older key) is refused before anything starts: the batch is always reviewed by `review-fix-loop`.
-- `--reviewer-run`, `--reviewer-model`, `--reviewer-effort`, `--reviewer-agent <claude|codex>[:<command>]` and `--reviewer-dual`: to the batch's `review-fix-loop` (the last two as its `--claude`, `--codex` or `--dual`, a launch command as `=<command>`) and, as given, to every `refining-task-docs` and `delivering-task` call of the chain. `--reviewer-run subagent` is refused before anything starts, naming `background` and `window`: a native subagent has no native review command. Refused before anything starts too, naming the key and its value: `--reviewer-agent` with a value whose system part is other than `claude` or `codex`; `--reviewer-agent` together with `--reviewer-dual`; `--reviewer-dual` together with any `--reviewer-model`, `cli-default` included (under the dual review `review-fix-loop` asks which reviewer a `--reviewer-model` is for, and no key says which). These refusals belong to this key list, before anything starts: under [Run elsewhere](#run-elsewhere) the launcher applies them before launching. The user's words choosing a reviewer ("a dual review by Claude and Codex", "let Claude review it") count as these keys: map them at entry and announce the mapping, then carry the keys themselves, since neither a chain call nor a child sees the words: in the chain calls' arguments and, under Run elsewhere, in `Arguments:`.
-- `--language`: the language of the briefs this skill writes ([task brief](references/task-brief.md#content)), and to the chain's `planning-task-docs` call.
-- `--agent`: to every chain call. `--impl` and `--parallel`: to the chain's `delivering-task` call, `--impl` as [Deliver](#deliver) says for mixed documents. A key not given is not passed: each nested skill resolves its own defaults, validates what it receives and decides its implementation mode. The implementer runs in `delivering-task`'s default place unless the user's words set it ("implement without a window"): announce the mapping and pass that place as `--run` to the `delivering-task` call.
+Unqualified checkout or followup.checkout selects only the [batch checkout](references/checkout-modes.md#checkout-mode), main by default. No batch queue. Land on main before the chain. Delivery options address the chain only. Unqualified language covers briefs and planning. Use followup.language for briefs alone and plan.language for planning alone.
 
 Under `--auto` read child-sessions' [auto.md](../child-sessions/references/auto.md): every question below that would go to the user is routed by its Deciding, every brief this skill writes says `Auto: yes`, and the Report lists `## Decisions`.
 
 ## Run elsewhere
 
-For `--run window` or `background`, follow [Launch the fixer](references/launch-fixer.md).
+When the fixer resolves to `window` or `background`, follow [Launch the fixer](references/launch-fixer.md).
 
 ## Preflight
 
@@ -114,7 +110,7 @@ Verify is done when every required check has an exit, an unavailable reason or a
 
 ## Review
 
-When the batch commit holds at least one fixed finding, perform the installed `review-fix-loop` `inline` in this session, in the batch checkout, which is its loop owner, with `--reviewer-run`, `--reviewer-model`, `--reviewer-effort` and `--auto` as given and the system key the keys name (`--claude`, `--codex` or `--dual`, as `--<system>=<command>` when `--reviewer-agent` carries a [launch command](../child-sessions/references/run-contract.md#launch-command); none without `--reviewer-agent` and `--reviewer-dual`, so the reviewer is the system opposite to the fixer's). Select's answer is the request's authorization of its task-state and fix commits on the batch checkout's branch (under `main` the main branch, so it asks no branch confirmation). Its step 1 scope:
+When the batch commit holds at least one fixed finding, perform the installed `review-fix-loop` `inline` in this session, in the batch checkout, with the existing fixer as owner and the followup.reviewer snapshot including Auto and Pending. Select's answer is the request's authorization of its task-state and fix commits on the batch checkout's branch (under `main` the main branch, so it asks no branch confirmation). Its step 1 scope:
 
 - **Task:** the batch checkout and its branch; the fixed task base is the batch's base, under `main` the batch commit's parent ([Main](references/checkout-modes.md#main)).
 - **Requirements:** each fixed finding's line with the change made for it. The same defect as a fixed finding, found elsewhere in the project and not in a kept finding, belongs to that finding: it is fixed in the round, not outside scope.

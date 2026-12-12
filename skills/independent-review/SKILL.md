@@ -1,34 +1,31 @@
 ---
 name: independent-review
-description: Runs one validated review of committed work by an independent reviewer, or by Codex and Claude together with a cross-check under `--dual`, in the background or a visible window, without changing the checkout. Use when the user wants a one-off or two-model review, or when another skill needs one validated review.
+description: Applies when committed work needs a one-off independent review by Claude, Codex or both.
 ---
 
 # Independent Review
 
-```text
-independent-review [--codex[=<command>] | --claude[=<command>] | --dual] [--run background|window]
-                   [--model M] [--effort E] [--codex-model M] [--codex-effort E] [--claude-model M] [--claude-effort E]
-                   [--auto] [<range|commit>]
-```
+Follow [Agoflow](../child-sessions/references/agoflow.md#entry) before preflight for `--init [project]`, inspection (`--help [ROLE]`, `--profiles`, `--show-profile NAME`, `--dry-run`) and settings (`--profile NAME`, `--no-profile` or inherited).
 
-Review one committed target with the assigned native tool, validate the attempt and return its result. Preserve the checkout. A caller supplies the absolute checkout, target and form, review kind, requirements, checks, assignment and ledger, and owns its retries. Without a caller, start with [Direct use](#direct-use). The user's words count as keys.
+`independent-review [commit|range] [--reviewer codex|claude|codex,claude] [--reviewer.run background|window]`
+
+Review one committed target with the native tool, validate the attempt and preserve the checkout. A caller supplies the checkout, target and form, review kind, requirements, checks, assignment and ledger, and owns retries. Otherwise start with [Direct use](#direct-use). To continue a pending dual review, supply its absolute `state.md` path and follow [State and resume](references/dual.md#state-and-resume).
 
 Under `--auto`, apply [auto.md](../child-sessions/references/auto.md) to questions, driver briefs, cross-check prompts and direct reporting.
 
 ## Assignment
 
-An assignment is a reviewer system and a place, resolved before anything starts.
+Use review/reviewer or the caller’s phase. Default to the opposite of the checked worker (directly, the invoking session). Use `--reviewer` for system selection and one shared `--reviewer.run background|window` (default background). Reject roleless agent and system-specific reviewer placement.
 
-- **System:** `--codex`, `--claude` or `--dual`. With none, the system opposite to this session's ([Session system](#session-system)). Two system keys conflict: ask which applies.
-- **Command:** `--codex=<command>` or `--claude=<command>` chooses that system and starts it through a child-sessions [launch command](../child-sessions/references/run-contract.md#launch-command) such as `codex-avc`; beside `--dual` it sets only that reviewer's command. The command replaces `codex` or `claude` in every launch of that reviewer, is recorded in `Assignment:`, and a resume keeps it.
-- **Place:** `--run background` (default) or `--run window`, for both reviewers under `--dual`; a resumed dual review keeps its recorded place ([State and resume](references/dual.md#state-and-resume)).
-- **Settings:** resolve by [launch settings](references/launch-settings.md) for the reviewer role (`cli-default` opts a field out), validate explicit values for the resolved system, announce and record the assignment. Changing place or settings needs explicit authorization; a place whose runtime capabilities are missing blocks.
+Apply [eligibility](../child-sessions/references/agoflow.md#profiles-and-resolution) before validating [settings](references/launch-settings.md) for each reviewer. For example, Claude cannot review at low. Skip broad low with a reason and the next compatible effort. Refuse targeted low and suggest medium. Missing capabilities block launch.
 
-Refused before anything starts, each naming its replacement: `--run subagent` and `--subagent` (`background` or `window`: a native subagent has no native review command); `--run inline` (reviewing one's own work is not independent); `--reviewer codex|claude` (`--codex` or `--claude`); effort `low` for a Claude reviewer (`medium`: at `low` `/code-review` reads the diff only). A caller passes its system and place through these same rules.
+Announce and save each `Assignment:` before launch, including the [executable](../child-sessions/references/run-contract.md#launch-command). At the first Codex window assignment, resolve the daemon from explicit choices and saved rules. Retain it across place changes, passing it only to windows. Reuse the assignment through cross-check and recovery.
+
+On resume, announce and record any explicit shared place change. Replace a legacy subagent place with background or window, asking if unspecified. Otherwise keep saved settings unless the calling workflow allows a change.
 
 ### Session system
 
-Identify this session's own system, Codex or Claude Code, from session identity, never from executable availability, environment variables, directory names or model guesses. The reviewer is the opposite system. An unknown identity is a question before anything starts.
+Identify this session's own system, Codex or Claude Code, from session identity, never from executable availability, environment variables, directory names or model guesses. Use this identity for direct opposite selection. An unknown identity is a question before anything starts.
 
 ## Review coverage
 
@@ -42,7 +39,7 @@ Before launch apply the [suite contract](references/checkout-state.md#resolve-ch
 
 ## Launch
 
-With `--dual`, follow [the dual review](references/dual.md) instead: it runs every attempt through these sections.
+When the resolved assignment includes both systems, follow [the dual review](references/dual.md) instead: it runs every attempt through these sections.
 
 1. **Identity.** Verify the supplied checkout’s top level, branch and actual HEAD by [checkout state](references/checkout-state.md#record-and-compare-git-evidence). Resolve the reviewed commit in that repository. For a files-form task the shared-docs rules apply in every round, including scoped fix ranges.
 2. **Attempt directory.** A fresh directory outside every checked tree holds the prompt, `context.md`, answer, logs, Git evidence, preserved diff, `findings.md` and `result.md`.
@@ -79,7 +76,7 @@ After a valid native attempt write `findings.md` and the derived verdict ([Findi
 
 ```text
 Result: valid | invalid: <reason> | checkout changed | blocked: ownership comparison unavailable
-Assignment: <background|window>/<codex|claude>[ via <command>], model <exact>, effort <exact>; engine native: codex review | native: /code-review <level | none (cli-default)> | caller-supplied prompt
+Assignment: <background|window>/<codex|claude>[ via <command>][, Codex window daemon <off|auto>], model <exact>, effort <exact>; engine native: codex review | native: /code-review <level | none (cli-default)> | caller-supplied prompt
 Settings evidence: <requested and observed model/effort, the record read; unverified fields named>
 Checkout: <absolute launch checkout, branch and launch HEAD>
 Target: <review kind; range <base>..<head> | files <paths> at <head>>; reviewed commit <full sha>

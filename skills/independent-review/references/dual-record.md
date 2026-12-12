@@ -19,7 +19,10 @@ Resolved complete suite: <ordered exact commands; cwd/source | no complete suite
 Targeted checks: <commands; cwd/source and coverage>
 Required phase/producer: <per check, source and obligation; None when absent>
 Unavailable coverage: <None | checks/reasons>
-Assignment: dual (<background|window>): codex[ via <command>] <model>/<effort>; claude[ via <command>] <model>/<effort>
+Agoflow: <selected profile and source, phase, role>
+Origins: <field sources, skips, command and autonomy provenance>
+Pending: <remaining scoped rules with origins and mappings, or None>
+Assignment: dual (<background|window>): codex[ via <command>][, window daemon <off|auto>] <model>/<effort>; claude[ via <command>] <model>/<effort>
 Settings evidence: <per reviewer: requested and observed model/effort, the record read, unverified fields>
 Window identity: <not applicable (background) | persisted token path/allocation; owner entrypoint; per-attempt names/launch IDs/capabilities; checkout>
 Original suite runs: <immutable absolute records; ordered commands/cwd/source, actual exits, original tested checkout/HEAD/dirty inputs, dependency/profile/environment facts; caller or controller producer | no complete suite defined>
@@ -28,9 +31,9 @@ Fresh checks: <run paths; actual commands/cwd/exits/tested state and coverage | 
 Coverage: <per required item: retained | fresh | pending | failed/unavailable; satisfied/pending phase/producer obligations and known limits>
 Ledger: none <or the caller's ledger input, below>; next D: 1
 Phase: suite | review | cross-check | done | blocked
-Block reason: None | direct use ended (changes inseparable) | ownership comparison unavailable (interrupted phase, command, exit) | <codex|claude|codex and claude> invalid result (budget exhausted) | <codex|claude|codex and claude> reviewer shutdown unconfirmed (completion recovery pending)
+Block reason: None | checkout changed (changes inseparable, recovery pending) | ownership comparison unavailable (interrupted phase, command, exit) | <codex|claude|codex and claude> invalid result (budget exhausted) | <codex|claude|codex and claude> reviewer shutdown unconfirmed (completion recovery pending)
 Interrupted: none <or: checkout changed after <phase> (<reviewers in it> | the suite); answer pending | scratch | invalidating; resume refused: monitored content not restored, comparison <path>; retained recovery baseline <path>>
-Completion recovery: <None | affected phase/attempts; every participant's owner/name/launch and actual close/alive exits/diagnostics; pending before baseline in every tree; retained spend; saved attempt results; resume via --resume <state.md>, fresh alive 1 for all before final Git comparison/adjudication/retry; --write only after that comparison, for the change it finds>
+Completion recovery: <None | affected phase/attempts; every participant's owner/name/launch and actual close/alive exits/diagnostics; pending before baseline in every tree; retained spend; saved attempt results; caller or direct user supplies this absolute state.md path for continuation, fresh alive 1 for all before final Git comparison/adjudication/retry; explicit scratch or invalidating decision only after that comparison, for the change it finds>
 
 ## Attempts
 - codex review: spent 0 of 2

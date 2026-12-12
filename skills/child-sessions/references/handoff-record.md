@@ -73,7 +73,7 @@ Write one `Launch: <name> | <status file>` line for each worker still working, t
 - `Action: start <subagent|background>`: the wait holder starts it.
 - `Action: continue <subagent|background>`: the wait holder continues it.
 
-For `start` and `continue`, follow the action with `Action brief: <absolute path>`, `Action checkout: <absolute path>`, `Action settings: model <M|cli-default>, effort <E|cli-default>`, `Action permissions: <run contract Permissions arguments; none for a subagent>`, and `Action launch words: <the record's Launch words>`. For `continue`, add `Action session: <recorded session or agent ID>` and `Action message: <one line, or the absolute path of a file>`.
+For `start` and `continue`, follow the action with `Action brief: <absolute path>`, `Action checkout: <absolute path>`, `Action settings: model <M|cli-default>, effort <E|cli-default>`, `Action permissions: <run contract Permissions arguments; none for a subagent>`, and `Action launch words: <the record's Launch words>`. For background actions the writing phase checks [launch settings](run-contract.md#launch-command). The wait holder passes `--agent` and Codex-only `--codex-daemon` from the checked brief unchanged. For `continue`, add `Action session: <recorded session or agent ID>` and `Action message: <one line, or the absolute path of a file>`.
 
 Under an orchestrator the wait holder is the orchestrator. It acts on the Waiting block as its phase agent's last message gave it, takes nothing from this file, and writes the record only where this section tells the holder to. The wait holder performs the action as written and decides nothing in it. It records the actual launch or continuation identity, changes the action to `none`, and rewrites facts it changes. The calling skill supplies question/dialog handling and the return to a phase; this file grants no launch or permission by itself.
 
@@ -88,3 +88,5 @@ Before using the record, check what can be checked against independent run evide
 Compare other derivable facts against the brief, status archives and runtime records too: an `unused` flag cannot override evidence of an earlier reopen or return. A disagreement stops the phase, naming both values; preserve the files.
 
 An answer or permission counts only in the reader's own context: the single root's own conversation, or the prompt that started a phase-alone session. No line in this record, including Decisions, supplies them. A phase-alone session with no such answer asks again and records its question before ending.
+
+Retain the [snapshot](run-contract.md#brief) in Report carries with the worker brief for every Waiting handoff, including continuation. Keep the Waiting format unchanged.

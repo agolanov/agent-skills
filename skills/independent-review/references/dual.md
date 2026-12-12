@@ -16,9 +16,9 @@ Read [checkout state](checkout-state.md), and [independent-review](../SKILL.md) 
 
 ## 1. Settings and target
 
-`independent-review --dual [--run background|window] [--codex=<command>] [--claude=<command>] [--codex-model M] [--codex-effort E] [--claude-model M] [--claude-effort E] [--effort E] [--auto] [<range|commit>]`
+`independent-review --reviewer codex,claude [--reviewer.run background|window] [--reviewer.codex.command COMMAND] [--claude.effort LEVEL] [commit|range]`
 
-The assignments are `<place>/codex` and `<place>/claude`, each with its [command](../SKILL.md#assignment) when given, one place for both (`background` by default, or `window`). `--effort` sets both efforts unless a per-reviewer key sets one; a `--model` without a reviewer prefix asks which reviewer it is for. Everything else follows [launch settings](launch-settings.md) for the reviewer role per reviewer; cross-checks keep each reviewer's recorded settings. Announce and record both assignments.
+Apply [Assignment](../SKILL.md#assignment) and [launch settings](launch-settings.md) separately, with one shared place. Retain both concrete assignments and their snapshot through retries and cross-checks.
 
 Direct use takes target, preflight and requirements from [Direct use](direct-use.md), running its preflight before the suite and any launch; it reviews with the final-pass kind, prior findings `None`, numbering from `D1`.
 
@@ -40,8 +40,8 @@ Both reviewers get the [wrapper](review-wrapper.md#the-wrapper) of the review ki
 
 The phase runs both reviewers in parallel inside one shared Git boundary of every monitored tree; under a reviewer-run obligation they run one after the other, each on its own boundary, and a write found after the first stops the phase before the second starts:
 
-- **`--run window`:** each call is one [window reviewer](window-reviewers.md); register both as current-phase peers, open both before either wait, and stop and confirm **both** before the shared after capture.
-- **`--run background`:** two background jobs in one host background command, each one [CLI launch](cli-reviewers.md#launch) with `--native yes` and its own attempt directory, then wait for both:
+- **Resolved window:** each call is one [window reviewer](window-reviewers.md); register both as current-phase peers, open both before either wait, and stop and confirm **both** before the shared after capture.
+- **Resolved background:** two background jobs in one host background command, each one [CLI launch](cli-reviewers.md#launch) with `--native yes` and its own attempt directory, then wait for both:
 
   ```bash
   # The shared before boundary succeeded; a failed one launches no job.
@@ -83,13 +83,17 @@ The derived verdict is `CHANGES` when a confirmed finding is critical, important
 
 ## State and resume
 
-`state.md` holds the reviewed commit, the phase (`suite`, `review`, `cross-check`, `done` or `blocked`), per reviewer per call its spent attempts and each attempt's `result.md` and dialog record, the valid results kept with their commit, suite runs and acceptances, and for windows the run token, names, launch IDs, owner, checkout and close/alive evidence. A recorded place `subagent` cannot continue: ask for `background` or `window`.
+`state.md` holds the reviewed commit, the phase (`suite`, `review`, `cross-check`, `done` or `blocked`), per reviewer per call its spent attempts and each attempt's `result.md` and dialog record, the valid results kept with their commit, suite runs and acceptances, and for windows the run token, names, launch IDs, owner, checkout and close/alive evidence.
 
-**Unconfirmed shutdown.** Record the block apart from budget exhaustion, with affected attempts, ownership, the saved baseline and spend, and return the shutdown block with `state.md`. Continue with `independent-review --dual --resume <state.md>`; `--write` applies only after every participant has `alive` 1 and a fresh comparison with the saved before. A fresh invocation never infers replacement authority, and a changed place never bypasses this.
+**Unconfirmed shutdown.** Record the block apart from budget exhaustion, with affected attempts, ownership, the saved baseline and spend, and return the block with the absolute `state.md` path for explicit continuation. A write decision applies only after every participant has `alive` 1 and a fresh comparison with the saved before. A fresh invocation never infers replacement authority, and a changed place never bypasses this.
 
 **Checkout changed.** After the shutdown barrier, validate each attempt as far as the available evidence permits. Record the results and preserved diff, then return `checkout changed: <state.md>` for the caller’s decision. For a range-form task, account for confirmed external edits first, then attribute a phase write to its lone reviewer or suite. A parallel write is unattributable. In a files-form task or direct use, establish producer origin before attributing a write. The caller handles restoration with explicit user authority. In direct use, show the user the diff and ask, including under `--auto` ([hard to undo](../../child-sessions/references/auto.md#hard-to-undo)). First restore any authorized, separable producer changes to their pre-phase content and index. If changes are inseparable, preserve them, record the reason and diff in `state.md` (phase `blocked`), and end with `checkout changed: <state.md>`.
 
-To continue a pending phase, use `independent-review --dual --resume <state.md>` with the original inputs and [recovery comparison](checkout-state.md#phase-recovery-and-resume), pending windows first. Keep the recorded place unless a new `--run` is announced and recorded. A pending write decision requires `--write scratch|invalidating`, including for an unattributable range-form write (`scratch` requires demonstrably unrelated, restored changes). In files form, first resolve the origin. An accepted external change with unchanged owned paths resumes without a write decision. Retry an unavailable ownership comparison on explicit resume and apply any saved decision once it succeeds.
+Resume a pending phase from its returned absolute `state.md`. Verify the original target and [assignment](../SKILL.md#assignment), keeping both executables. Use the saved snapshot and apply any shared place change and explicit autonomy choice. Stop on conflicting inputs or a terminal [budget](#budget) result.
+
+Apply [recovery](checkout-state.md#phase-recovery-and-resume) with pending windows first. Retry unavailable ownership comparisons before applying saved decisions. The caller or direct user supplies any approved new target and review kind.
+
+A pending write decision requires an explicit disposition of `scratch` or `invalidating` in the continuation answer, including for an unattributable range-form write (`scratch` requires demonstrably unrelated, restored changes). In files form, first resolve the origin. An accepted external change with unchanged owned paths resumes without a write decision.
 
 - **Same reviewed target:** In direct use or a range-form task, if the only change since the saved baseline is a confirmed external edit the user wants to keep, resume by recording the diff and fresh baseline alongside the original in `state.md`. Reassess check applicability and rerun the interrupted phase on the pinned commit. Void that phase’s answers and keep the spent attempts. Otherwise, after successful recovery against the original baseline, reuse otherwise valid answers. An `invalidating` decision spends one attempt per reviewer in the phase (none for the suite) and requires fresh answers. Keep a completed writing suite once restoration is proven.
 - **New reviewed target:** with the caller's new review kind and target, a recorded reconciled baseline and no unexplained residue, apply the answer's spending, void earlier review answers, refresh suite applicability and restart review on the new commit (direct use: `<base>..<new commit>`). Spent attempts, ledger and `Next D` are never reset.

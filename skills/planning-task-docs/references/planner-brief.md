@@ -18,6 +18,10 @@ Agent: <claude|codex>[:<command>]
 Place: <window|subagent|background>
 Auto: <yes|no>
 Launch settings: model <exact | cli-default> (<policy | explicit | cli-default>), effort <exact | cli-default> (<policy | explicit | cli-default>); resolved <YYYY-MM-DD> from <discovery evidence, one phrase>
+Agoflow: <selected profile and source, phase, role>
+Origins: <field sources, skips, command and autonomy provenance>
+Pending: <remaining scoped rules with origins and mappings, or None>
+Codex daemon: <off|auto, omit outside Codex open/run>
 Launch words: <the run contract's lean launch words for this worker, as passed | none>
 Nested agents: set model and effort on every agent you start (Claude Agent tool: model, effort; Codex: model, reasoning_effort, fork_turns "none"), by these rows: supplied text or code, isolated mechanical edit: Haiku/Luna medium; planning and document review subagents: Opus/Sol high
 Terminal controls: not part of this brief; the root reads them from each launch of this window after it opens and may be unable to see or answer this window, so a question or dialog shown here can wait for the user to answer it directly.

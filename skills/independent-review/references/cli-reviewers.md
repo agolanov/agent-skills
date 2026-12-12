@@ -57,3 +57,5 @@ Read these with **Validate**; the caller owns the retry budget.
 - **Coverage limitation.** A denied tool call inside a running session: disclosed, and judged against the required coverage.
 
 Installed help decides version-specific flags: [Codex non-interactive mode](https://learn.chatgpt.com/docs/non-interactive-mode), [Claude Code CLI](https://code.claude.com/docs/en/cli-reference).
+
+Use the selected executable for discovery, every launch including nested review, retries, cross-checks and bound runtime lookup. Preserve [assignment](../SKILL.md#assignment) and report unavailable evidence as unverified. Apply daemon selection only at a child-sessions Codex open/run boundary.

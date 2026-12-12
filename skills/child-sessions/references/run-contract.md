@@ -11,18 +11,24 @@ One contract for every child outside `inline`: the parent writes a brief, starts
 | `background` | a separate non-interactive CLI process (`claude --print`, `codex exec`, `codex review -`) started by the current session; not visible; either system |
 | `window` | a visible interactive session through `child-sessions` (herdr, else tmux, else the native terminal); either system |
 
-`--run <place>` places a skill's **worker**, the agent that does the work the skill exists for; each skill names its default.
+Apply [Agoflow](agoflow.md) to each participant. Global run, model and effort reach every compatible role. A role prefix limits the choice to that participant.
 
 - A skill whose root only prepares, waits and verifies (the planner's, the implementer's) keeps its root in the calling session and moves only the worker.
 - A skill whose root is its worker (`review-fix-loop`, `delivering-task-follow-ups`, the orchestrators) moves as a whole: the calling session becomes a **thin launcher**, which writes the brief, waits, relays questions and reports the child's result.
-- Any skill can be run as a whole outside `inline` by its caller, a parent skill or the user's words, through this contract; `--run` only names each skill's default target of that move.
+- Any skill can be run as a whole outside `inline` by its caller, a parent skill or the user's words, through this contract.
 - The user's words set places as keys do ("run the plan without a window", "let Codex review it in a window"): the session maps them to keys and announces the mapping.
 
-**System.** `--agent claude|codex`, optionally with a [launch command](#launch-command), chooses the worker's system. Without it the worker is the caller's own system, identified from session identity as independent-review's [Session system](../../independent-review/SKILL.md#session-system) says, and a window's `open` receives it as `--agent`; the helper's own default is not this rule. A reviewer is the opposite system unless `--codex`, `--claude` or `--dual` chooses it; with `subagent` and no system key it is the caller's own system. A `subagent` is always the caller's own system.
+**System.** Workers default to the caller’s [session system](../../independent-review/SKILL.md#session-system). Roleless agent selects only workers. Review defaults to the opposite of the checked worker. Keep both consultants. Resolve system and place together before filtering other settings.
 
 ### Launch command
 
-An agent value is `<system>` or `<system>:<command>`, for example `codex:codex-avc`. The system (`claude` or `codex`) decides everything a system decides: CLI flags, native review tool, runtime records, the opposite system, review marks and window names. A reviewer's command comes from its own key ([independent-review Assignment](../../independent-review/SKILL.md#assignment)). The command is the executable a `window` or `background` launch starts in place of the system's own `claude` or `codex`: one word of `[A-Za-z0-9._/+-]` (also `\` and `:` on native Windows), found on `PATH` or given as a path, taking the system's CLI arguments unchanged. Without a command the system's own executable runs; an `inline` or `subagent` worker starts no CLI and refuses a command ([Refused combinations](#refused-combinations)). Carry the value whole wherever the agent travels: `--agent` to `open` (the helper splits it), the brief's `Agent:` line, nested calls and state records; compare and choose systems by its system part only.
+A command selects the executable for a system already chosen. Use one literal executable on PATH or an executable path (`[A-Za-z0-9._/+-]`, also `\` and `:` on native Windows), without options, credentials or shell evaluation. Apply [wrapper rules](agoflow.md#selecting-a-codex-account-through-a-wrapper) from discovery through runtime evidence.
+
+At the helper only, translate `--agent codex --codex.command codex-avc --codex.daemon off` to `--agent codex:codex-avc --codex-daemon off`. Only Codex through `open` or `run` takes this flag. Default `off` adds `--no-daemon`, `auto` omits it. Elsewhere skip broad daemon preferences with a reason and refuse targeted ones.
+
+Record each launch choice in the worker brief or reviewer `Assignment:`. Reuse it for retries, reopen and resume, including `run --resume`. Keep the saved daemon even if the command changes. Refuse an explicit change to that value. For pre-Agoflow runs retain the existing recovery rules and default an omitted daemon to off.
+
+Check required settings before dispatch. If missing or inconsistent, report the gap and stop. Reject invalid input at preflight. During an active attempt use the caller’s launch failure rules. Suggest the saved value for a conflicting explicit option. Preflight spends no attempt.
 
 ## Brief
 
@@ -30,7 +36,9 @@ Write the brief by [brief-writing.md](brief-writing.md), outside the checkout un
 
 ```text
 Skill: <absolute SKILL.md>
-Arguments: <the caller's keys and values, verbatim, except those the launcher consumes>
+Agent: <system[:command]>
+Codex daemon: <off|auto, only for Codex open/run>
+Arguments: <inputs and workflow arguments for this call>
 Checkout: <absolute>
 Authority: <what the child may write, commit and decide>
 Place: <window|subagent|background>
@@ -39,7 +47,16 @@ Status file: <absolute>
 Nested agents: <the line of launch-settings' Nested agents, with the rows the child's work uses>
 ```
 
-- A thin launcher consumes `--run` and the keys that set the worker it launches (`--model`, `--effort`, `--codex-daemon`) and writes every other key into `Arguments:`. Record an explicit daemon choice as `Codex daemon: off|auto` in the brief and reuse it on restart or resume. In the orchestrators `--model` and `--effort` set the implementer, so they stay in `Arguments:`.
+Consume this placement once. After the launch lines include the snapshot:
+
+```text
+Agoflow: profile "max" (invocation), phase deliver, role implementer
+Origins: auto (invocation), agent (invocation), model (max), effort (invocation)
+Pending: deliver.reviewer.agent [codex,claude] (quality), model premium (max), effort medium (invocation)
+```
+
+Keep the profile chain, field origins, skips, command and autonomy sources. For project-enabled autonomy name the project file and selected and defining profiles. Pass remaining rules, mappings and fallback choices for future roles with their original priority. Quote configuration values and identifiers as single-line data. Concrete launch lines govern this worker. Keep provenance separate from runtime evidence.
+
 - The child reads `Skill:` completely and performs that skill `inline` in its own session with `Arguments:`, adding `--auto` when `Auto: yes` (the parent writes `yes` when its own run has `--auto`), and then follows [auto.md](auto.md) as a child; with `Auto: no` it asks as the skill says. `Authority:` bounds what it writes, commits and decides. It writes the status file by [status-file.md](status-file.md).
 - A skill's own brief template is a run-contract brief too. Its identity block carries `Place:` and `Auto:`; its Work replaces `Skill:` and `Arguments:`. Its explicit `Authority:` line, or its explicit Work, Ownership and boundary instructions together, supplies the authority bound. These instructions must agree. An omitted label grants no additional authority.
 - A subagent's last message lands in the parent's context: the brief tells it to end with the status file's first line only.
@@ -49,7 +66,7 @@ Nested agents: <the line of launch-settings' Nested agents, with the rows the ch
 When a whole skill moves outside `inline`, the child does the work. The parent follows the caller's `Run elsewhere` parameters.
 
 1. **Prepare.** Resolve the installed [entrypoint](platform-runtime.md), private `runtime-dir`, checkout, inputs and scope. Apply [place selection](#places), [refusals](#refused-combinations) and the caller's local limits before launch.
-2. **Settings.** Resolve the role, model and effort by [precedence](../../independent-review/references/launch-settings.md#precedence). An explicit `cli-default` omits that field. Orchestrators forward implementer settings and use their own role defaults. Stop if the chosen place cannot supply the resolved pair.
+2. **Settings.** Resolve the role, model and effort by [precedence](../../independent-review/references/launch-settings.md#precedence). An explicit `cli-default` omits that field. Resolve the owner separately from pending participants. Stop if the chosen place cannot supply the resolved pair.
 3. **Brief.** For local name `<name>` use `<runtime>/<name>-brief.md`, `<runtime>/<name>-status.md` and a fresh `<runtime>/<name>-run-<n>` per background start. Refuse a live window of that name. Check [earlier runs](#earlier-runs) before archiving files as `<file>-old-<n>` with the smallest unused number. Write the [brief fields](#brief), [launch settings](../../independent-review/references/launch-settings.md#record), inputs and caller's reporting/completion rules. Include the local question payload. The child writes status before ending each turn and returns its exact first line.
 4. **Launch and relay.** Use [Launch and wait](#launch-and-wait) and [Questions and continuation](#questions-and-continuation). In an interactive window the child may ask the caller's local questions directly unless under `--auto`. Otherwise it writes blocked Questions with options and recommendation. Show them verbatim or use [auto routing](auto.md#deciding), then continue the child.
 5. **Report.** On done or failed, give the local result and [settings line](../../independent-review/references/launch-settings.md#child-settings-check) with the role and sources. Include each background producer exit and session ID, and all decisions under `--auto`. Apply the caller's final checks and decisions before closing a successful owned window. Preserve failed or unaccepted work and evidence.
@@ -122,7 +139,7 @@ For window workers, a successful `wake` proves rung 2 for this run. A short Code
 
 ## Permissions
 
-A non-interactive child has nowhere to ask for a permission. A writing worker in `background` gets a window's permission arguments on every start and resume, built as `open` builds them: Claude `--permission-mode bypassPermissions`, Codex `--dangerously-bypass-approvals-and-sandbox`, or, when `CHILD_SESSION_CLAUDE_ARGS`/`CHILD_SESSION_CODEX_ARGS` is set, its whitespace-separated words without shell evaluation (a whitespace-only value means no arguments). Words the CLI refuses (for example `-a`, which `codex exec` does not take) make every start a launch failure ([Launch and wait](#launch-and-wait)). A `subagent` runs with its host session's permissions. In every place the brief's `Authority:` bounds what the child does with them. A reviewer keeps [CLI reviewers](../../independent-review/references/cli-reviewers.md)' permission rules in every place, a window included ([window reviewers](../../independent-review/references/window-reviewers.md) step 5).
+First apply [project-induced permission checks](agoflow.md#trust-and-inspection) to every participant. Without the required explicit authority stop before launch without asking or falling back. A non-interactive child has nowhere to ask for a permission. A writing worker in `background` gets a window's permission arguments on every start and resume, built as `open` builds them: Claude `--permission-mode bypassPermissions`, Codex `--dangerously-bypass-approvals-and-sandbox`, or, when `CHILD_SESSION_CLAUDE_ARGS`/`CHILD_SESSION_CODEX_ARGS` is set, its whitespace-separated words without shell evaluation (a whitespace-only value means no arguments). Words the CLI refuses (for example `-a`, which `codex exec` does not take) make every start a launch failure ([Launch and wait](#launch-and-wait)). A `subagent` runs with its host session's permissions. In every place the brief's `Authority:` bounds what the child does with them. A reviewer keeps [CLI reviewers](../../independent-review/references/cli-reviewers.md)' permission rules in every place, a window included ([window reviewers](../../independent-review/references/window-reviewers.md) step 5).
 
 ## Settings
 
@@ -130,15 +147,13 @@ Every role keeps its launch-settings row in every place: resolve and pass the pa
 
 ## Refused combinations
 
-Refused before anything starts, naming the combination:
+After Agoflow broad fallback refuse these combinations before work. Name the conflict and supported remedies.
 
-- a `subagent` reviewer, in every skill (`--run subagent` of `independent-review`, `--reviewer-run subagent` of every skill that passes it), naming `background` and `window`: a native subagent has no native review command;
+- a `subagent` reviewer (`--reviewer.run subagent`), naming `background` and `window`: a native subagent has no native review command;
 - a worker `subagent` of a system other than the current session's, for example `--agent codex --run subagent` from Claude Code;
-- a `subagent` started by a session that is itself a subagent, where the host's subagents cannot start subagents ([Host mechanisms](#host-mechanisms)): the session checks its own agent tool and, on Codex, `[agents] max_depth` in the user's `config.toml` against its own depth (the segments of its canonical task name after `/root`). A spawn the host refuses at launch is reported as this combination, with no fallback to another place. Prepare alone starts no non-window worker and does not apply the refusal for this session being itself a subagent: judge that combination for its caller, which is never a subagent (both orchestrators refuse `--run subagent`); a refused worker start is Nested calls' `launch failure`. Every other refusal stays Prepare's, including an implementer subagent that would itself start subagents;
+- a `subagent` started by a session that is itself a subagent, where the host's subagents cannot start subagents ([Host mechanisms](#host-mechanisms)): the session checks its own agent tool and, on Codex, `[agents] max_depth` in the user's `config.toml` against its own depth (the segments of its canonical task name after `/root`). A spawn the host refuses at launch is reported as this combination, with no fallback to another place. Prepare alone starts no non-window worker and does not apply the refusal for this session being itself a subagent: judge that combination for its caller, which is never a subagent (neither outer owner supports subagent); a refused worker start is Nested calls' `launch failure`. Every other refusal stays Prepare's, including an implementer subagent that would itself start subagents;
 - a place that cannot select the role's model and effort ([Settings](#settings));
-- `--model` or `--effort` with an `inline` worker, except in the orchestrators, where they set the implementer;
-- an `inline` worker with `--agent` naming a system other than the current session's ([Session system](../../independent-review/SKILL.md#session-system)), refused before any edit;
-- an `inline` or `subagent` worker whose `--agent` carries a [launch command](#launch-command), naming the value.
+- a targeted model or effort for inline, a different system inline, or a targeted command inline or on native subagents. These methods keep the host account. Report broad skips per Agoflow.
 
 ## Nested calls
 
