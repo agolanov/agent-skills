@@ -50,7 +50,7 @@ Global `run`, `model` and `effort` reach all compatible participants, including 
 
 ## Workflow options
 
-For [Ask Agent](../../ask-agent/SKILL.md), `--off` is a standalone action. Reject combinations. Its effective auto setting routes pending questions to advice for the task, never enabling continuation.
+For [Ask Agent](../../ask-agent/SKILL.md), `--off` is a standalone action. Reject combinations. Its effective auto setting only routes pending questions to advice for the task. It enables neither continuation nor autonomous mode for the caller or subsequent workflows.
 
 Use paired positive and negative flags for booleans, including dotted paths such as `--deliver.no-merge`. Store the positive name with a YAML boolean. Keep positional inputs, profile selection, inspection actions and invocation-only fields outside profile definitions. Phase-qualified options apply only to their owning phase.
 
