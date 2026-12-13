@@ -184,7 +184,7 @@ $consolidating-plans export.md --planner.run inline
 
 ### refining-task-docs
 
-[Review one task's documents](skills/refining-task-docs/SKILL.md). A plan includes its matching spec. A spec includes its matching plan if one exists. If several plans match or a naming pair or a plan’s spec header points to another spec, the skill asks you to resolve the pairing. You can also give both paths in either order. A new review commits pending changes to the selected documents locally first.
+[Review one task's documents](skills/refining-task-docs/SKILL.md). When you give only a spec, the skill lists any matching plans as a reminder and reviews only the spec. A plan includes its matching spec. You can also give both paths in either order. A new review commits pending input changes locally first.
 
 ```text
 $refining-task-docs export.md export-design.md --refiner codex --reviewer claude
