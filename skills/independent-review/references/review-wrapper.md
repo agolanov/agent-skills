@@ -10,7 +10,7 @@ Exact text, with the range form of the target:
 
 ```text
 Review the changes <base>..<head> (git diff <base>..<head>). Read supporting code at the corresponding commit.
-Read the context file <absolute path> first: it holds what is under review, the requirements this change must satisfy, the prior findings with their decisions, and the check commands.
+Read the context file <absolute path> first. Complete every required read before reporting. If a preview, truncation or partial read leaves gaps, read the missing lines in this attempt from the specified source, its pinned copy or the complete saved output. Use bounded reads as needed.
 Report each finding with its original repository path:line and name the requirement it violates. When a finding repeats a prior finding, start its text with that finding's ID.
 Do not change the checkout. Write the report in English.
 ```
@@ -45,7 +45,7 @@ These lines follow the four lines above, in this order, each only when its row a
 | Dual review, concurrent review calls only | `Another reviewer works in this checkout at the same time: run no complete test suite, and report a check that fails in a way a concurrent run could explain as such, not as a defect.` |
 | The session has runnable reviewer-assigned checks under [Review wrapper](../SKILL.md#review-wrapper) | `Run these required checks yourself in this checkout and report each command with its exit code: <commands with cwd>` |
 
-Nothing else goes into the wrapper: no `Auto:` line (a non-interactive reviewer asks nobody; a window's driver brief carries it), no rule on output-style skills, no tool guidance. A wrapper line states what is under review, where the data is, or what the report must carry for the session's bookkeeping; a line that tells the reviewer how to review is a defect of the wrapper. English is asked for so that the ledger and the dual review's matching read one language.
+Nothing else goes into the wrapper: no `Auto:` line (a non-interactive reviewer asks nobody; a window's driver brief carries it), no rule on output-style skills, no tool-specific instructions. A wrapper line states what is under review, where to obtain the required text in full, or what the report must carry for the session's bookkeeping. Leave the review method to the native tool. English is asked for so that the ledger and the dual review's matching read one language.
 
 ### Carrying the wrapper
 
@@ -81,7 +81,7 @@ An empty target launches nothing and spends no attempt. Direct use asks for the 
 <one line on the task; the review kind: complete task | fix commit <sha> of round <n> | decisions only; task-owned paths and exclusions; for a document review, `Related code: <absolute project checkout>`>
 
 ## Requirements
-<requirement documents as paths with the exact relevant sections, or the task text verbatim; the commit or live source of each required read, including live project rules governing the original paths; in direct use, the stated only sources>
+<task text if supplied verbatim; for each required input, exact path, source version and scope (whole file, exact headings or inclusive line ranges); in direct use, the stated only sources>
 
 ## Prior findings
 <one line per ledger finding: ID; severity; path:line; scenario and violated requirement; evidence; decision with its basis; fix commit>
@@ -97,7 +97,9 @@ An empty target launches nothing and spends no attempt. Direct use asks for the 
 <unavailable coverage, including checks whose inputs differ from the target> | None.
 ```
 
-The session selects requirement files and sections by [Review coverage](../SKILL.md#review-coverage). Run and acceptance record paths are not passed: the reviewer gets the commands and their results as data, and may run targeted checks itself. In a dual review both reviewers get context files with the same content.
+Select required inputs by [Review coverage](../SKILL.md#review-coverage). Use the [commit and path mapping](#target) for pinned inputs and the live paths for project rules governing the original files. Other references remain optional.
+
+Run and acceptance record paths are not passed: the reviewer gets the commands and their results as data, and may run targeted checks itself. In a dual review both reviewers get context files with the same content.
 
 ## Findings and derived verdict
 
