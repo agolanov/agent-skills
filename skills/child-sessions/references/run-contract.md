@@ -2,6 +2,8 @@
 
 One contract for every child outside `inline`: the parent writes a brief, starts the child in its place, waits for the status file, answers or relays the child's questions and reads its report. A `window` runs through [SKILL.md](../SKILL.md) unchanged; this file adds `subagent` and `background` and the rules all three places share.
 
+**Ask Agent exception.** The [adviser](../../ask-agent/SKILL.md#exchange) is one worker (opposite by default). Its assignment is advice, never a recursive skill invocation. Use writing-worker permissions for all launches and resumes. Background advice uses the recorded final message instead of a status file. Only window advice uses blocked and done status. For both places stop on failure or session loss, without a restart or fresh child.
+
 ## Places
 
 | Value | Place |

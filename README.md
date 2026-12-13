@@ -37,6 +37,7 @@ Get a recommendation on an open question before deciding.
 
 | Skill | Description |
 |-------|-------------|
+| `ask-agent` | Get a joint decision on the pending question with one independent adviser. Report and pause by default. |
 | `dual-consult` | Claude and Codex each study an open question, a vague idea or a set of follow-ups on their own, argue until they agree, and leave one decision file: the recommendation, the points they still disagree on, the questions only the user can answer and next steps. Nothing in the project changes. |
 
 ### Review and refinement
@@ -59,7 +60,7 @@ Standalone helpers: `child-sessions` also runs the child sessions of the task sk
 
 ## Agoflow
 
-[Agoflow](skills/child-sessions/references/agoflow.md) is the shared settings and profile system for all eleven skills. Optional settings live in `~/.agents/agoflow.yaml` and `<project>/.agents/agoflow.yaml` in the current checkout. Only user settings or direct instructions can specify an executable. Create a commented example with either standalone action below. Existing files are preserved.
+[Agoflow](skills/child-sessions/references/agoflow.md) is the shared settings and profile system for all twelve skills. Optional settings live in `~/.agents/agoflow.yaml` and `<project>/.agents/agoflow.yaml` in the current checkout. Only user settings or direct instructions can specify an executable. Create a commented example with either standalone action below. Existing files are preserved.
 
 ```text
 $delivering-task --init
@@ -75,6 +76,8 @@ $delivering-spec-stages spec.md --orchestrator.run background --refine.reviewer 
 **Scope changed.** `--agent` selects eligible workers only. **Run, model and effort are now global** across compatible roles, reviewers and consultants included. Use `--implementer.run background` for one role or `--run background` for all compatible participants. See [migration examples](skills/child-sessions/references/agoflow.md#migration). Use `--no-profile` to bypass both files on a fresh invocation.
 
 `--auto` routes eligible questions through [autonomous mode](skills/child-sessions/references/auto.md). Use `--no-auto` to disable it. Settings grant no additional permissions. Project-enabled autonomy is announced before work and in previews.
+
+In `$ask-agent --auto`, subsequent technical questions in the task go to the adviser until `$ask-agent --off` or task end. Add `--continue` to resume work after each agreement.
 
 ## Installation
 
@@ -97,6 +100,12 @@ The review skills share dependencies, and a window reviewer runs through `child-
 ```sh
 npx skills add agolanov/agent-skills --skill \
   review-fix-loop independent-review child-sessions
+```
+
+Install `ask-agent` with its launch and settings dependencies:
+
+```sh
+npx skills add agolanov/agent-skills --skill ask-agent child-sessions independent-review
 ```
 
 `dual-consult` starts its two consultants through `child-sessions`, whose launch settings check lives in `independent-review`; install them together:

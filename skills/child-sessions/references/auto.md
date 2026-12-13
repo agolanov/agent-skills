@@ -2,6 +2,8 @@
 
 `--auto` lets a chain of skills reach its result without the user. Every skill accepts it. Under it, a question a skill would put to the user is **routed** by [Deciding](#deciding) instead, and the user is asked when the first session is unsure what to build, an option is [hard to undo](#hard-to-undo), or a new trust decision is needed below. Without `--auto` nothing here applies: each skill asks the user as it says.
 
+**Ask Agent exception.** After a workflow applies its own rules, [Ask Agent](../../ask-agent/SKILL.md) can route remaining technical questions reaching the caller to joint discussion. Its auto flag keeps that routing active for the task. User-only decisions stay with the user. The adviser inherits Auto for its own conduct only and never delegates or resumes the task.
+
 ## Passing
 
 - The **first session** is the one the user started. It runs under `--auto` when the user gives the key or words that mean it ("decide yourself, don't ask me"), mapped to the key and announced as the [run contract](run-contract.md#places) says for any key. Every other session of the chain is a **child**: it was started from a brief or prompt.
