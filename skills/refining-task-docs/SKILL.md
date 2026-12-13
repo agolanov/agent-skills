@@ -47,9 +47,10 @@ Extract the worker brief's identity lines with this anchored label list: `^(Chec
    - **Spec**: a spec by that reference.
 
    Anything else is refused before any window: only specs and plans are reviewed. Two plans or two specs are refused too.
-2. A single plan: find its spec by the matching rules; a single spec is reviewed alone, its plans are not added. Matching rules, in order:
-   1. Plan to spec in task document paths: same-directory, mirrored naming pair, then `**Spec:**` header.
-   2. Else ask the user which spec belongs to the plan. Never guess a pairing. Under `--auto` the question is routed by [auto.md](../child-sessions/references/auto.md#deciding), and no session answers it by guessing: without a task or document of its own that names the spec, it reaches the user.
+2. With both paths given, use that pair. With one path, look up its counterpart once using task document paths, then apply step 1 to any added document.
+   - **Plan** — follow [Plan to spec](../planning-task-docs/references/document-paths.md#plan-to-spec). If no spec matches, ask which spec belongs to the plan.
+   - **Spec** — follow [Spec to plans](../planning-task-docs/references/document-paths.md#spec-to-plans). With no matches, review the spec alone. With one distinct match, include that plan. With several, list their paths and ask which one to include before committing or launching anything.
+   - Never guess a pairing. Under `--auto`, route either question by [auto.md](../child-sessions/references/auto.md#deciding). Without a task or document identifying the counterpart unambiguously, ask the user.
 3. Docs repository = `git -C <document-dir> rev-parse --show-toplevel`; every document of the run must lie in the same one. Defer the clean check and base capture to Preflight 6.
 4. Classify each document fresh or stale per [review-mark.md](references/review-mark.md#freshness), `rel` relative to the docs repository, and show each to the user: fresh with verdict, reviewer and date; stale with the failing condition. Stale documents are the documents to review; fresh ones are context only. None stale: report "nothing to review" with each document's mark and stop; no window opens.
 

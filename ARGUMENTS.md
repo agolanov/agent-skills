@@ -184,7 +184,7 @@ $consolidating-plans export.md --planner.run inline
 
 ### refining-task-docs
 
-[Review one task's documents](skills/refining-task-docs/SKILL.md). A spec alone gets reviewed alone. A plan includes its matching spec. You can also give both paths in either order. A new review commits pending input changes locally first.
+[Review one task's documents](skills/refining-task-docs/SKILL.md). A plan includes its matching spec. A spec includes its matching plan if one exists. If several plans match, you choose one. You can also give both paths in either order. A new review commits pending changes to the selected documents locally first.
 
 ```text
 $refining-task-docs export.md export-design.md --refiner codex --reviewer claude
