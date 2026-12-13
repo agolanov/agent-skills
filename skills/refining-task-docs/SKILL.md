@@ -47,9 +47,9 @@ Extract the worker brief's identity lines with this anchored label list: `^(Chec
    - **Spec**: a spec by that reference.
 
    Anything else is refused before any window: only specs and plans are reviewed. Two plans or two specs are refused too.
-2. **A single spec:** use [Spec to plans](../planning-task-docs/references/document-paths.md#spec-to-plans) only for a reminder. Before the freshness decision, tell the user which plans matched and that the run covers only the spec. List each distinct path once per reminder, escaping control characters. If discovery is incomplete, mention the gap alongside any matches. Stay silent on a successful search with no matches.
+2. **A single spec:** use [Spec to plans](../planning-task-docs/references/document-paths.md#spec-to-plans) only for a reminder. If plans match, list each distinct path once and say this run covers only the spec. Report any gaps in discovery alongside the matches. Escape control characters throughout the notice. Stay silent on a successful search with no matches.
 
-   Prepare alone returns the notice to its caller for display to the user, even on an early stop. Continue without a selection question, including under `--auto`. Discovered plans are outside the run, including context, commits and edits.
+   Show the notice before the freshness decision. Prepare alone instead appends it to its final message for the caller to display, even on an early stop. Continue with the spec even if the lookup fails, without asking the user to select a plan. Never add discovered plans to review, context documents, commits or edits.
 
    **A single plan:** find its spec by the matching rules, in order:
    1. Plan to spec in task document paths: same-directory, mirrored naming pair, then `**Spec:**` header.

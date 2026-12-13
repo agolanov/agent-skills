@@ -184,7 +184,7 @@ $consolidating-plans export.md --planner.run inline
 
 ### refining-task-docs
 
-[Review one task's documents](skills/refining-task-docs/SKILL.md). When you give only a spec, the skill lists any matching plans as a reminder. The run covers only that spec. A plan includes its matching spec. You can also give both paths in either order. A new review commits pending input changes locally first.
+[Review one task's documents](skills/refining-task-docs/SKILL.md). When you give only a spec, the skill lists plans matched by name or by their `**Spec:**` header as a reminder. A stage number alone does not establish a match. The run covers only that spec. A plan includes its matching spec. You can also give both paths in either order. A new review commits pending input changes locally first.
 
 ```text
 $refining-task-docs export.md export-design.md --refiner codex --reviewer claude
