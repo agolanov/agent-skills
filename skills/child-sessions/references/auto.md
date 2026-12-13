@@ -2,7 +2,7 @@
 
 `--auto` lets a chain of skills reach its result without the user. Every skill accepts it. Under it, a question a skill would put to the user is **routed** by [Deciding](#deciding) instead, and the user is asked when the first session is unsure what to build, an option is [hard to undo](#hard-to-undo), or a new trust decision is needed below. Without `--auto` nothing here applies: each skill asks the user as it says.
 
-**Ask Agent exception.** After a workflow applies its own rules, [Ask Agent](../../ask-agent/SKILL.md) can route remaining technical questions reaching the caller to joint discussion. For Ask Agent, auto only arms this routing. It does not activate autonomous mode for the caller or subsequent workflows. User-only decisions stay with the user. The adviser inherits Auto for its own conduct only and never delegates or resumes the task.
+**Ask Agent exception.** After a workflow applies its own rules, [Ask Agent](../../ask-agent/SKILL.md) can route remaining technical questions reaching the caller to joint discussion. For Ask Agent, auto only arms this routing. It does not activate autonomous mode for the caller or subsequent workflows. User-only decisions stay with the user. General autonomy, when independently active, applies Deciding first. Only remaining eligible questions reach advice. Set the adviser Auto line from that general autonomy alone (no for ask routing alone). Its blocked replies are exchange turns, never routed questions.
 
 ## Passing
 

@@ -77,7 +77,7 @@ $delivering-spec-stages spec.md --orchestrator.run background --refine.reviewer 
 
 `--auto` routes eligible questions through [autonomous mode](skills/child-sessions/references/auto.md). Use `--no-auto` to disable it. Settings grant no additional permissions. Project-enabled autonomy is announced before work and in previews.
 
-In `$ask-agent --auto`, subsequent technical questions in the task go to the adviser until `$ask-agent --off` or task end. Add `--continue` to resume work after each agreement.
+For `$ask-agent`, effective `--auto` (including profiles) routes subsequent technical questions to the adviser until `--off`, `--no-auto`, completion, cancellation or task switch. Add `--continue` to resume work after each agreement.
 
 ## Installation
 
