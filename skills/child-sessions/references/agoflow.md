@@ -25,6 +25,7 @@ A setting is a dotted path with an optional phase, optional role, optional syste
 | delivering-task-follow-ups | follow-ups files or directories | followup / fixer, optional researcher and batch reviewer, then applicable plan, refine, deliver | inline, background, window for fixer |
 | review-fix-loop | current committed work and scope | review / fixer plus reviewer | inline, subagent, background, window for fixer |
 | independent-review | optional commit or range in direct use | review / reviewer | background, window |
+| ask-agent | pending questions or explicit text | ask / one implicit worker | background, window |
 | dual-consult | questions or files | consult / consultant | background, window |
 | child-sessions | caller's brief and checkout | inherit the requested role and phase | caller's supported launch method |
 
@@ -41,11 +42,15 @@ Nested reviews keep their phase and owner (e.g. `deliver.reviewer`), including t
 
 `same` and `opposite` refer to the worker whose work is checked for review, otherwise the calling session. A direct review uses the invoking system as reference. Only literal system names select a list. A system qualifier filters settings after system selection and cannot select its own agent. Reject a system-qualified run choice that would depend on its own fallback to a different system. Use the existing launch policy for omitted fields. `auto` delegates the choice to the skill, `original` restores the field’s original rule even when the default profile was customized, and `cli-default` leaves that field to the CLI. Codex daemon auto leaves daemon selection to Codex. Boolean `--auto` controls question routing separately.
 
+Ask Agent selects one worker with `--agent` or `--ask.agent` (default opposite, no pairs or `--advisor`). Use ordinary global, ask and system settings, e.g. `--ask.claude.command`, `--run window`. Help and dry-run show the worker and routing separately from continuation.
+
 An `agent` field without a role, including `--agent`, `--deliver.agent` and their profile equivalents, selects eligible workers only. Exclude reviewers and consultants before comparing priorities. Reviewers keep their own assignment (opposite by default). Consultants remain a pair. Use `--reviewer` or `--consultant codex,claude` to address them explicitly. On a reviewer-only or consultant-only call, reject an explicit unqualified agent with that suggestion.
 
 Global `run`, `model` and `effort` reach all compatible participants, including reviewers and consultants. For example, `--run background` on staged delivery moves the orchestrator and eligible workers into the background. Use `--orchestrator.run background` to move only the orchestrator.
 
 ## Workflow options
+
+For [Ask Agent](../../ask-agent/SKILL.md), `--off` is a standalone action. Reject combinations. Its effective auto setting only routes pending questions to advice for the task. It enables neither continuation nor autonomous mode for the caller or subsequent workflows.
 
 Use paired positive and negative flags for booleans, including dotted paths such as `--deliver.no-merge`. Store the positive name with a YAML boolean. Keep positional inputs, profile selection, inspection actions and invocation-only fields outside profile definitions. Phase-qualified options apply only to their owning phase.
 
@@ -62,7 +67,8 @@ The last column applies to valid profile values for the current operation. **Sto
 | language | plan documents and followup briefs | Unqualified on follow-ups covers briefs and nested planning. Phase-qualified language affects only the named writing phase. | Skip |
 | spec, branch, resume | direct delivery | Single document only. Spec requires a plan. Branch requires a task branch. Resume retains recorded checkout. | Invocation only |
 | Pending dual review | independent-review | Supply the returned absolute `state.md` path and [continuation inputs](../../independent-review/references/dual.md#state-and-resume). | Invocation only |
-| name | consult | Sets the output slug for a consultation. | Invocation only |
+| name | consult, ask | Sets the output slug for a consultation. | Invocation only |
+| continue, save, transcript | ask | Resume work after agreement, save the decision, also save exchanged messages. Defaults false, true, false. | Invocation only |
 
 ### Orchestrator constraints
 
