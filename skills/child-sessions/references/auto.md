@@ -1,6 +1,6 @@
 # Autonomous mode
 
-`--auto` lets a chain of skills reach its result without the user. Every skill accepts it. Under it, a question a skill would put to the user is **routed** by [Deciding](#deciding) instead, and the user is asked when the first session is unsure what to build, an option is [hard to undo](#hard-to-undo), or a new trust decision is needed below. Without `--auto` nothing here applies: each skill asks the user as it says.
+Every skill accepts `--auto`. It routes questions through [Deciding](#deciding). The user still decides changes to agreed requirements or architecture, unresolved product choices, [hard-to-undo actions](#hard-to-undo) and new trust decisions. Without `--auto` each skill asks the user as it says.
 
 **Ask Agent exception.** After a workflow applies its own rules, [Ask Agent](../../ask-agent/SKILL.md) can route remaining technical questions reaching the caller to joint discussion. For Ask Agent, auto only arms this routing. It does not activate autonomous mode for the caller or subsequent workflows. User-only decisions stay with the user. General autonomy, when independently active, applies Deciding first. Only remaining eligible questions reach advice. Set the adviser Auto line from that general autonomy alone (no for ask routing alone). Its blocked replies are exchange turns, never routed questions.
 
@@ -19,6 +19,8 @@
 
 ## Deciding
 
+**Changes to the agreement.** Before step 1, check whether a proposed change to required behavior, task scope or approved architecture still needs the user's approval. Unless the user has already authorized that change, each child passes the question up by step 2 and the first session asks the user with options and a recommendation. This applies even when the change is reversible or recommended. Implementation choices left open by the requirements follow the ordinary steps below.
+
 A session that receives a question under `--auto`:
 
 1. answers it itself when the answer follows from its own task, brief or documents (the user's request, the task document, a plan's `**Files:**` block), or from the skill's recommended option (an option the skill's own text recommends, such as queue Input 3's "record it `delivered <sha7>` (recommended)" or the outcomes the triage's Select proposes), unless an option is [hard to undo](#hard-to-undo). A child's recommendation in its Questions is not one: it is shown, never followed by itself;
@@ -29,7 +31,7 @@ A session that receives a question under `--auto`:
 
 **`CLEAN EXCEPT DISPUTED`.** Accepting it belongs to the first session alone: a child passes it up by step 2. The first session reads both positions of every disputed finding and accepts only when it judges none of them a defect; otherwise it asks the user.
 
-Except for the trust decisions above, the consents a skill asks of the user are routed the same way: a commit (`review-fix-loop`'s commit consent), accepting `CLEAN EXCEPT DISPUTED`, accepting a launch-settings mismatch, dropping a dependency outside the run or skipping its unit, choosing among a spec's plans. A skill sentence such as "The user decides; never choose for them" reads, under `--auto`, as "the first session decides by these steps".
+Other consents follow these steps, including commit permission, accepting `CLEAN EXCEPT DISPUTED` or a launch-settings mismatch, dropping a dependency outside the run, skipping its unit or choosing among a spec's plans. For those consents, "The user decides" means the first session applies these steps.
 
 An answer chooses among the options the skill offers and adds none: no push, no force, nothing outside the paths and branches the skill already works on.
 

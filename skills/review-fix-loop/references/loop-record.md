@@ -48,10 +48,11 @@ Result validity/completion: <exit or native completion; metadata; monitored-stat
 Dual record: <dual dir>; derived codex <CLEAN|CHANGES>, claude <CLEAN|CHANGES>; cross-check: <D-ids confirmed / rejected / repeat> <or: not applicable (scoped round)>
 Derived verdict: <CLEAN|CHANGES, derived by the session from the native report; dual: the report's derived verdict>
 Findings/decisions:
-- R1-F1 (source F1) native <P1 | important | ...>, <critical | important | minor | unrated>; <path:line>; <scenario/requirement/evidence>; <accepted | minor | rejected: quoted requirement or test | deferred: round limit | disputed | outside-scope | not re-raised>; <fix/verification or both disputed positions and human question>
+- R1-F1 (source F1) native <P1 | important | ...>, <critical | important | minor | unrated>; <path:line>; <scenario/requirement/evidence>; <accepted | minor | optional: reason | unresolved material risk: evidence | rejected: requirement, test or code | deferred: round limit | disputed | outside-scope | not re-raised>; <fix/verification or both disputed positions and human question>
 - D2 <normalized severity>; <path:line>; raised by codex F2; <scenario/requirement/evidence as raised>; rejected by cross-check: claude, <verifier evidence>; closed <or: repeat, unchanged | re-raised with <evidence>; rejected again: <verifier evidence>>
 - C1 outside-round candidate: <evidence; adjudicated at once by evidence; from a resumed record with the final pass pending: carried to it; dual, from a dual review's report: raised by <reviewer> <source ID>; round 1's carried in the final pass's ledger input, the final pass's carried to the first scoped round, or recorded for the user when none follows>
-Fix commit: <single hash and finding IDs, or none>; next: <final pass | scoped round | no review: minor-only | disposition round>
+Diagnosis (when triggered): <requirement, cause, alternative from scratch, decision and reason>
+Fix commit: <single hash and finding IDs, marked rewrite if applicable, or none>; next: <final pass | scoped round | no review: minor-only | disposition round>
 Checks: <fresh commands/cwd/exits/tested states/checkout and affected coverage; immutable run paths; Git outputs/comparison; dependency/profile/environment facts and gaps>
 Acceptance: <current committed target; original-run/acceptance links; intervening differences and disposition; unchanged coverage and fresh checks; pending broader coverage and phase/producer obligations>
 State: <before/after Git output/exit/diagnostic paths; comparison result/exits/errors; retained recovery baseline; document review: launch checkout, reviewed commit, pinned input paths and each ownership check's command and exit>; ignored files and untracked-file contents not covered; Git flags/normalization may hide bytes; nested repositories/submodules not recursively covered; transient restored writes not detected
@@ -61,9 +62,9 @@ Pending-round retry count: <retained across reconciliation; dual: spent attempts
 ## Finish
 Status: <running | clean | clean except disputed | blocked: reason>
 Final reviewed commit: <commit of the last valid review>; final HEAD: <HEAD, with "unreviewed minor-only fix commit" only when that commit took the `no review: minor-only` row>
-Last derived verdict: <CLEAN|CHANGES, derived by the session from the native report; after a minor-only fix commit left without review: the last review's derived verdict as recorded, plus "minor fixes <IDs> in <commit> closed without review"; if dispute-only CHANGES closes, preserve it and explain why all other completion conditions hold; dual: derived <..>, derived codex <..>, claude <..>>
+Last derived verdict: <CLEAN|CHANGES, derived by the session from the native report; after a minor-only fix commit left without review: the last review's derived verdict as recorded, plus "minor fixes <IDs> in <commit> closed without review"; when closing with CHANGES, preserve it, identify the exception (including optional-only or disputed findings) and explain why all completion conditions hold; dual: derived <..>, derived codex <..>, claude <..>>
 Final composed verification: <current committed target; original runs/tested states and acceptance links; retained/fresh passing coverage per required item; satisfied phase/producer obligations; actual full executions distinguished from composed coverage; pending/failed/unavailable checks>
-Decisions/candidates: <disputed both positions and fix-or-dismiss question; minors deferred at the round limit; outside-scope; unresolved findings; dual: rejected by cross-check with both positions>
+Decisions/candidates: <optional suggestions and reasons; disputed both positions and fix-or-dismiss question; minors deferred at the round limit; outside-scope; unresolved findings; dual: rejected by cross-check with both positions>
 Squash command for the user (not executed): <command per `review-fix-loop` step 5> | none: <reason from step 5; list own commits>
 ```
 
@@ -77,6 +78,7 @@ Check the recorded checkout, branch, related checkout and required task paths ag
 
 The header summarizes the round sections and changes with them:
 
+- A rewrite commit sets `Final pass:` to `not run` pending the required pass. Retain the earlier pass in its round section. The rewrite marker spends the loop's only rewrite even across resume or an approved document restart.
 - `Final pass:` becomes `round <n> on <commit>` before the final pass's reviewer is started: write that round section's `Target:` line, then this line, then launch. A section without a round result is pending only if it is the latest and has not been superseded. At an approved document restart, mark any unfinished section superseded, set `Final pass:` to `not run` and open a new pending section of kind `round 1` for the complete files pass. An invalid final-pass attempt retried within the round's budget is the same round and leaves the line as it is.
 - `Completed rounds:` grows by one when a valid result is recorded in its round section; invalid attempts never change it.
 - `Pending round:` becomes `<n+1>; invalid attempts: 0 of 2` when round `<n>`'s valid result is recorded; each invalid attempt changes only its invalid-attempts count.
