@@ -10,7 +10,7 @@ Exact text, with the range form of the target:
 
 ```text
 Review the changes <base>..<head> (git diff <base>..<head>). Read supporting code at the corresponding commit.
-Read the context file <absolute path> first. Complete every required read before reporting. If a preview, truncation or partial read leaves gaps, read the missing lines in this attempt from the specified source, its pinned copy or the complete saved output. Use bounded reads as needed.
+Read the context file <absolute path> in full first. For each required section not supplied in full there, use separate bounded reads. Complete every required read before reporting. If a preview, truncation or partial read leaves gaps, including in the context file, read the missing lines in this attempt from the specified source, its pinned copy or the complete saved output.
 Report each finding with its original repository path:line and name the requirement it violates. When a finding repeats a prior finding, start its text with that finding's ID.
 Do not change the checkout. Write the report in English.
 ```
@@ -81,7 +81,8 @@ An empty target launches nothing and spends no attempt. Direct use asks for the 
 <one line on the task; the review kind: complete task | fix commit <sha> of round <n> | decisions only; task-owned paths and exclusions; for a document review, `Related code: <absolute project checkout>`>
 
 ## Requirements
-<task text if supplied verbatim; for each required input, exact path, source version and scope (whole file, exact headings or inclusive line ranges); in direct use, the stated only sources>
+<task text if supplied verbatim; for each required input, exact original path, source version and scope (whole file, exact headings or inclusive line ranges); in direct use, the stated only sources>
+<include short required excerpts verbatim under their source entries when the combined context stays small; leave large inputs at their sources>
 
 ## Prior findings
 <one line per ledger finding: ID; severity; path:line; scenario and violated requirement; evidence; decision with its basis; fix commit>
@@ -98,6 +99,8 @@ An empty target launches nothing and spends no attempt. Direct use asks for the 
 ```
 
 Select required inputs by [Review coverage](../SKILL.md#review-coverage). Use the [commit and path mapping](#target) for pinned inputs and the live paths for project rules governing the original files. Other references remain optional.
+
+Before launch, check each intended excerpt in the finished context file against the specified revision or verified live content. Count it once toward its source scope when the attempt’s bound runtime record shows full delivery. No separate reread is needed.
 
 Run and acceptance record paths are not passed: the reviewer gets the commands and their results as data, and may run targeted checks itself. In a dual review both reviewers get context files with the same content.
 
