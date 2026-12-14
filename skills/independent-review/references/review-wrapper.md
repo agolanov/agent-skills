@@ -10,7 +10,7 @@ Exact text, with the range form of the target:
 
 ```text
 Review the changes <base>..<head> (git diff <base>..<head>). Read supporting code at the corresponding commit.
-Read the context file <absolute path> in full first. For each required section not supplied in full there, use separate bounded reads. Complete every required read before reporting. If a preview, truncation or partial read leaves gaps, including in the context file, read the missing lines in this attempt from the specified source, its pinned copy or the complete saved output.
+Read the context file <absolute path> in full first. Use separate bounded reads for the target diff or files and for each required input or section not supplied in full in the context. If a preview, truncation or partial read leaves gaps, including in the context file, recover the missing lines in this attempt with bounded reads from the specified source, its pinned copy or the complete saved output. Complete every required read before reporting.
 Report each finding with its original repository path:line and name the requirement it violates. When a finding repeats a prior finding, start its text with that finding's ID.
 Do not change the checkout. Write the report in English.
 ```
@@ -100,7 +100,9 @@ An empty target launches nothing and spends no attempt. Direct use asks for the 
 
 Select required inputs by [Review coverage](../SKILL.md#review-coverage). Use the [commit and path mapping](#target) for pinned inputs and the live paths for project rules governing the original files. Other references remain optional.
 
-Before launch, check each intended excerpt in the finished context file against the specified revision or verified live content. Count it once toward its source scope when the attempt’s bound runtime record shows full delivery. No separate reread is needed.
+Label each contiguous excerpt with its inclusive source line range. Give it a separate fenced block with a fence longer than any run of the same character in the excerpt.
+
+Before launch, compare each intended excerpt in the finished context file with its source range at the specified revision or in verified live content. Correct any mismatch before launching. Count the excerpt once without a separate reread only if it matches and the attempt’s bound runtime record shows full delivery.
 
 Run and acceptance record paths are not passed: the reviewer gets the commands and their results as data, and may run targeted checks itself. In a dual review both reviewers get context files with the same content.
 
