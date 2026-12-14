@@ -49,6 +49,7 @@ Dual record: <dual dir>; derived codex <CLEAN|CHANGES>, claude <CLEAN|CHANGES>; 
 Derived verdict: <CLEAN|CHANGES, derived by the session from the native report; dual: the report's derived verdict>
 Findings/decisions:
 - R1-F1 (source F1) native <P1 | important | ...>, <critical | important | minor | unrated>; <path:line>; <scenario/requirement/evidence>; <accepted | minor | optional: reason | unresolved material risk: evidence | rejected: requirement, test or code | deferred: round limit | disputed | outside-scope | not re-raised>; <fix/verification or both disputed positions and human question>
+- R1-O1 (found by loop owner) <path:line>; <scenario/requirement/evidence>; <step 4 decision and fix/verification>
 - D2 <normalized severity>; <path:line>; raised by codex F2; <scenario/requirement/evidence as raised>; rejected by cross-check: claude, <verifier evidence>; closed <or: repeat, unchanged | re-raised with <evidence>; rejected again: <verifier evidence>>
 - C1 outside-round candidate: <evidence; adjudicated at once by evidence; from a resumed record with the final pass pending: carried to it; dual, from a dual review's report: raised by <reviewer> <source ID>; round 1's carried in the final pass's ledger input, the final pass's carried to the first scoped round, or recorded for the user when none follows>
 Diagnosis (when triggered): <requirement, cause, alternative from scratch, decision and reason>
@@ -67,6 +68,8 @@ Final composed verification: <current committed target; original runs/tested sta
 Decisions/candidates: <optional suggestions and reasons; disputed both positions and fix-or-dismiss question; minors deferred at the round limit; outside-scope; unresolved findings; dual: rejected by cross-check with both positions>
 Squash command for the user (not executed): <command per `review-fix-loop` step 5> | none: <reason from step 5; list own commits>
 ```
+
+For a new defect found by the loop owner, use the next unused `R<round>-O<n>` in that round. In a dual loop, use it as the source ID and allocate the ledger ID from `Next D`. Keep the reviewer's derived verdict unchanged.
 
 ## Resume
 

@@ -95,11 +95,11 @@ Investigate each claimed failure, including outside-round findings. A code path 
 
 **Rewrite review.** A rewrite requires a final pass on the complete task with step 2.4's coverage and both reviewers for a dual assignment. Use the ordinary final pass if pending, otherwise replace it once. If the pass cannot fit, use the limit checkpoint before committing.
 
-**Check the fix.** Before step 2.3, read the proposed diff once per batch, including minor fixes, limited to the exact changes step 2.2 will commit. Verify new claims and handoffs against the relevant requirements, code or referenced task. Narrow unsupported claims. When moving, rewriting or removing behavior or checks, preserve required guarantees unless a change was approved. Try a failing case that a weaker check would wrongly accept.
+**Check the fix.** This applies only to fix commits, including minor fixes. Before step 2.3, read the exact proposed diff once for the task paths selected under step 2.2. Verify new claims and handoffs against the relevant requirements, code or referenced task. Narrow unsupported claims. When moving, rewriting or removing behavior or checks, preserve required guarantees unless a change was approved. If a guarantee could be weakened, try a failing case the weaker check would wrongly accept.
 
-Trace changed rules only to directly affected callers, tests and other uses in scope. Correct demonstrated inconsistencies needed for the same fix together. Avoid speculative additions or exhaustive searches. Assess and record any separate defect under step 4 on its own evidence, even if a minor fix exposed it.
+Trace changed rules only to directly affected callers, tests and other uses in scope. Avoid speculative additions or exhaustive searches. Keep corrections under the same ID only for the same failure and requirement, even across files. Assess each distinct defect under step 4 and record its own ID, evidence and decision in `Findings/decisions`, even if a minor fix exposed it.
 
-Apply the same check in place to any later edits before committing, including corrections after a failed step 2.3 check. Skip unchanged parts of the diff. On the `Fix commit:` line, keep finding IDs distinct. Briefly cite evidence and other places corrected under the IDs they apply to, reusing existing references.
+For later edits before commit, including corrections after a failed step 2.3 check, recheck only those edits and anything whose assumptions or evidence they affect. On the `Fix commit:` line, keep finding IDs distinct. Briefly cite evidence and other places corrected under the IDs they apply to, reusing existing references.
 
 **Commit.** Fix the round's accepted and minor defects in one commit and apply step 2.3's affected-check gate before committing. A failed check (even PASS text with a nonzero exit) blocks dependent work until resolved within authority. A missing dependency needing broader authority is a reported blocker.
 
