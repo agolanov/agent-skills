@@ -10,7 +10,8 @@ Use [Agoflow](../../child-sessions/references/agoflow.md) for all launches. The 
 | Ordinary implementation, integration and routine fixes, by a subagent or by an owner in any mode; consolidating an approved plan; ordinary coordination once the handoff is simplified | Sonnet / Terra | `high` |
 | Planning, refinement, splitting a spec; architecture, concurrency, subtle correctness; consequential acceptance or merge decision | Opus / Sol | `high`; `xhigh` for demanding owner work |
 | Independent review and cross-check | Opus / Sol, the other system | `high`, also on the final pass |
-| Difficult follow-up research; dual consultation | Fable / Astra | researcher `high` or `xhigh` by difficulty; consultants `high` |
+| Difficult follow-up research | Fable / Astra | `high` or `xhigh` by difficulty |
+| Ask Agent worker and Dual Consult consultants | Opus / Astra | Claude `xhigh`, Codex `high` |
 
 The two cheaper rows are starting points, judged on cost per completed job with retries and escalations counted; a cheaper row that costs more per completed job than the next more capable row goes up to it.
 
@@ -29,7 +30,7 @@ Role names other skills use map to rows:
 | advanced | Opus | Sol |
 | premium | Fable | Astra |
 
-The rows above name pristine families. Take the work category first (review is advanced, research and consultation premium). Only a winning built-in quality floor raises it to at least advanced. Fast chooses standard, max premium. Apply the effective models.SYSTEM.CATEGORY mapping even to inherited categories, then discover versions. Literal family and concrete overrides bypass the floor and category mapping.
+The rows above name pristine families. Take the work category first (review is advanced, research is premium, consultation uses advanced for Claude and premium for Codex). Only a winning built-in quality floor raises it to at least advanced. Fast chooses standard, max premium. Apply the effective models.SYSTEM.CATEGORY mapping even to inherited categories, then discover versions. Literal family and concrete overrides bypass the floor and category mapping.
 
 ## Effort by task
 

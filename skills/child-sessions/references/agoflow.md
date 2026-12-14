@@ -136,7 +136,7 @@ Only the built-in quality rule raises a role’s category to at least advanced. 
 ### Worked resolutions
 
 - With pristine defaults, `$delivering-task plan.md --agent codex` uses Codex for implementation and Claude for review. Adding `--reviewer codex` explicitly selects Codex for review. With quality, the same worker selection preserves dual review.
-- With pristine defaults, `$dual-consult "Which approach?" --profile quality` keeps both consultants at premium. Explicit `--model advanced` selects advanced for both.
+- With pristine defaults, `$dual-consult "Which approach?" --profile quality` keeps Claude at advanced and Codex at premium, with xhigh effort for both. Explicit `--model advanced` selects advanced for both.
 
 - A user defines custom extending quality with its own medium effort. A project override of quality to xhigh leaves custom at medium. A project override of custom itself to high changes it to high. An explicit effort wins over both.
 - A user profile sets `deliver.reviewer.claude.effort: high`. A project setting of `effort: medium` on that profile wins. Explicit `--effort xhigh` wins over both. Adding `--reviewer.claude.effort medium` at entry changes only Claude review.

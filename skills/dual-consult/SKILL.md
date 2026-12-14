@@ -9,7 +9,7 @@ Follow [Agoflow](../child-sessions/references/agoflow.md#entry) before preflight
 
 `dual-consult <question|file>... [--name slug] [--consultant codex,claude] [--consultant.codex.command COMMAND] [--effort medium]`
 
-Use consult/consultant with both literal systems. Reject roleless explicit agent and suggest `--consultant codex,claude`. Resolve [premium/high](../independent-review/references/launch-settings.md#roles) with global and per-system overrides. Keep each consultant’s own background (default) or window place and settings throughout exchanges. Use invocation-only name or derive the slug from the question.
+Use consult/consultant with both literal systems. Reject roleless explicit agent and suggest `--consultant codex,claude`. Resolve [consultant defaults](../independent-review/references/launch-settings.md#roles) (Claude `advanced/xhigh`, Codex `premium/high`) with global and per-system overrides. Keep each consultant’s own background (default) or window place and settings throughout exchanges. Use invocation-only name or derive the slug from the question.
 
 1. **Role.** You orchestrate, whichever system you run on, and take no side. The consultants are one Claude and one Codex. Nothing in the project changes and nobody acts on the result: the user decides.
 2. **Question.** Read what the user gave: text, files, a delivered task, a mix. Write the question down in a file outside the project: the question, where to look (paths, commit ranges, the task's documents), what the user has already decided. Give no answer of your own. Ask the user one question, and only when you cannot tell what is being asked.
