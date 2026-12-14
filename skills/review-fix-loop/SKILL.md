@@ -95,9 +95,11 @@ Investigate each claimed failure, including outside-round findings. A code path 
 
 **Rewrite review.** A rewrite requires a final pass on the complete task with step 2.4's coverage and both reviewers for a dual assignment. Use the ordinary final pass if pending, otherwise replace it once. If the pass cannot fit, use the limit checkpoint before committing.
 
-**Check the fix.** Before step 2.3, read the exact proposed fix diff once per batch, including minor fixes. Verify new claims and handoffs against the relevant requirements, code or referenced task. Narrow unsupported claims. When moving, rewriting or removing behavior or checks, preserve required guarantees unless a change was approved. Try a failing case that a weaker check would wrongly accept.
+**Check the fix.** Before step 2.3, read the proposed diff once per batch, including minor fixes, limited to the exact changes step 2.2 will commit. Verify new claims and handoffs against the relevant requirements, code or referenced task. Narrow unsupported claims. When moving, rewriting or removing behavior or checks, preserve required guarantees unless a change was approved. Try a failing case that a weaker check would wrongly accept.
 
-Trace changed rules only to directly affected callers, tests and other uses in scope. Correct demonstrated inconsistencies together. Avoid speculative additions or exhaustive searches. Check any resulting edits in place without rereading the whole diff. On the `Fix commit:` line, keep finding IDs distinct. Briefly cite evidence and other places corrected under the IDs they apply to, reusing existing references.
+Trace changed rules only to directly affected callers, tests and other uses in scope. Correct demonstrated inconsistencies needed for the same fix together. Avoid speculative additions or exhaustive searches. Assess and record any separate defect under step 4 on its own evidence, even if a minor fix exposed it.
+
+Apply the same check in place to any later edits before committing, including corrections after a failed step 2.3 check. Skip unchanged parts of the diff. On the `Fix commit:` line, keep finding IDs distinct. Briefly cite evidence and other places corrected under the IDs they apply to, reusing existing references.
 
 **Commit.** Fix the round's accepted and minor defects in one commit and apply step 2.3's affected-check gate before committing. A failed check (even PASS text with a nonzero exit) blocks dependent work until resolved within authority. A missing dependency needing broader authority is a reported blocker.
 
@@ -106,10 +108,10 @@ Trace changed rules only to directly affected callers, tests and other uses in s
 | State | Next |
 | --- | --- |
 | The final pass has not run | The final pass on the complete task |
-| The final pass has run, and any change goes beyond a minor fix of a minor finding or the loop owner rejected a finding of the round | A scoped round on `<fix commit>^..<fix commit>` |
-| The final pass has run, every change is a minor fix of a minor finding, the loop owner rejected none of the round's findings, and no reviewer-run check is pending | No review: go to completion (`no review: minor-only`) |
+| The final pass has run, and the commit fixes an accepted defect or the loop owner rejected a finding of the round | A scoped round on `<fix commit>^..<fix commit>` |
+| The final pass has run, every fix is of a minor finding, the loop owner rejected none of the round's findings, and no reviewer-run check is pending | No review: go to completion (`no review: minor-only`) |
 
-The second row covers every accepted defect fix and any substantive behavior change, even one prompted by a minor finding. A rejection beside minor fixes takes it too, so the reviewer can re-raise it; a finding closed as rejected by cross-check is no loop-owner rejection. A minor-only commit with a reviewer-run check pending (never run, or its inputs changed) takes the second row when the check can run. If that check alone calls for another review and its inputs cannot match, report `blocked: unmet completion requirements` with the gap.
+A commit mixing a defect fix with minor fixes takes the second row. A rejection beside minor fixes takes it too, so the reviewer can re-raise it; a finding closed as rejected by cross-check is no loop-owner rejection. A minor-only commit with a reviewer-run check pending (never run, or its inputs changed) takes the second row when the check can run. If that check alone calls for another review and its inputs cannot match, report `blocked: unmet completion requirements` with the gap.
 
 **Finishing.** Optional suggestions count as closed throughout, including for minor-only commits. If they alone account for a valid derived `CHANGES` on the reviewed HEAD, preserve and explain that verdict and apply the same completion checks as for `CLEAN`. A valid round-1 `CLEAN` with no minor defect to fix may finish at once when complete required verification applies to that commit. A round with no fix commit runs the final pass if it has not run. Final-pass findings return through fix commits and scoped rounds. Only a rewrite permits a replacement final pass. Budgets never reset. With no fix commit after the final pass, at most one disposition round per disposition set on the same HEAD: `CLEAN` confirms, an evidence-free repeat becomes disputed.
 
